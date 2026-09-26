@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 180" fill="none">
+  <!-- Elegant Intertwined Architectural Wedding Emblem -->
+  <g transform="translate(30, 20)">
+    <!-- Outer delicate ring -->
+    <circle cx="70" cy="70" r="58" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9" />
+    <circle cx="70" cy="70" r="51" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.6" />
+    
+    <!-- Intertwined Infinity & Heart Ribbon -->
+    <path d="M42 62 C32 46 44 30 58 35 C68 39 70 52 70 52 C70 52 72 39 82 35 C96 30 108 46 98 62 C88 78 70 94 70 94 C70 94 52 78 42 62 Z" 
+          fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          
+    <!-- Subtle Star / Sparkle Accent -->
+    <path d="M70 20 L72 26 L78 28 L72 30 L70 36 L68 30 L62 28 L68 26 Z" fill="#FFFFFF" opacity="0.9" />
+  </g>
+
+  <!-- Wordmark: Soulmate -->
+  <text x="195" y="94" font-family="'Poppins', -apple-system, BlinkMacSystemFont, sans-serif" font-size="58" font-weight="300" letter-spacing="-0.02em" fill="#FFFFFF">
+    Soulmate
+  </text>
+  
+  <!-- Sub-caption: WEDDING HOUSE -->
+  <text x="200" y="128" font-family="'Poppins', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" letter-spacing="0.38em" fill="#FFFFFF" opacity="0.85">
+    WEDDING HOUSE
+  </text>
+</svg>
