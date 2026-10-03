@@ -1157,7 +1157,11 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
         {/* Footer */}
         <footer
           id="anti-section-footer"
-          className="py-8 border-t border-neutral-800 bg-[#1A1A1A] text-[#757575] text-sm"
+          className={`py-8 border-t transition-colors ${
+            isDarkMode 
+              ? 'border-neutral-800 bg-[#1A1A1A] text-[#757575]' 
+              : 'border-neutral-200 bg-white text-neutral-600'
+          } text-sm`}
         >
           <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-14 flex flex-col sm:flex-row items-center justify-between gap-4">
             <button

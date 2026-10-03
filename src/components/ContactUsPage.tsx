@@ -1,31 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Mail, 
-  Phone, 
-  MapPin, 
   Clock, 
-  Copy, 
-  Check, 
-  Send, 
-  Sparkles, 
-  MessageSquare, 
-  Calendar, 
+  Calendar as CalendarIcon, 
   Globe, 
-  ArrowUpRight, 
-  ArrowRight, 
-  ShieldCheck, 
-  HelpCircle, 
-  Sun, 
-  Moon, 
-  CheckCircle2,
-  ChevronDown,
+  ChevronLeft, 
+  ChevronRight, 
+  ChevronDown, 
+  Check, 
+  Copy, 
+  CheckCircle2, 
+  ArrowLeft,
   ExternalLink,
-  Laptop,
-  Palette,
-  Layout,
-  Layers,
-  Sparkle
+  Info
 } from 'lucide-react';
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
@@ -40,65 +27,59 @@ interface ContactUsPageProps {
   isDarkMode?: boolean;
 }
 
-interface InquiryFormData {
-  name: string;
-  email: string;
-  company: string;
-  service: string;
-  budget: string;
-  timeline: string;
-  message: string;
-}
+// Time slot options
+const TIME_SLOTS_12H = [
+  '11:00am',
+  '11:30am',
+  '12:00pm',
+  '12:30pm',
+  '2:30pm',
+  '3:00pm',
+];
 
-const SERVICES_OPTIONS = [
-  { id: 'branding', label: 'Brand & Identity', icon: Palette },
-  { id: 'web-dev', label: 'Web Design & Dev', icon: Laptop },
-  { id: 'ui-ux', label: 'UI/UX Product Design', icon: Layout },
-  { id: 'posters', label: 'Poster & Graphics', icon: Layers },
-  { id: 'consulting', label: 'Design Consultation', icon: Sparkles },
+const TIME_SLOTS_24H = [
+  '11:00',
+  '11:30',
+  '12:00',
+  '12:30',
+  '14:30',
+  '15:00',
+];
+
+const COUNTRY_CODES = [
+  { code: '+91', flag: '🇮🇳', name: 'India' },
+  { code: '+977', flag: '🇳🇵', name: 'Nepal' },
+  { code: '+1', flag: '🇺🇸', name: 'United States' },
+  { code: '+44', flag: '🇬🇧', name: 'United Kingdom' },
+  { code: '+971', flag: '🇦🇪', name: 'UAE' },
+  { code: '+61', flag: '🇦🇺', name: 'Australia' },
+  { code: '+49', flag: '🇩🇪', name: 'Germany' },
+  { code: '+65', flag: '🇸🇬', name: 'Singapore' },
+];
+
+const TIMEZONES = [
+  { id: 'Asia/Kolkata', label: 'Asia/Kolkata (IST)' },
+  { id: 'Asia/Kathmandu', label: 'Asia/Kathmandu (NPT)' },
+  { id: 'America/New_York', label: 'America/New York (EST)' },
+  { id: 'America/Los_Angeles', label: 'America/Los Angeles (PST)' },
+  { id: 'Europe/London', label: 'Europe/London (GMT)' },
+  { id: 'UTC', label: 'UTC Universal' },
+];
+
+const SERVICES_LIST = [
+  'Logo Design',
+  'Brand Identity Development',
+  'Packaging Design',
+  'Brand Consultation',
+  'Website Design & Development',
 ];
 
 const BUDGET_OPTIONS = [
-  '< $3,000',
-  '$3,000 – $7,500',
-  '$7,500 – $15,000',
-  '$15,000 – $30,000',
-  '$30,000+',
-  'Flexible',
-];
-
-const TIMELINE_OPTIONS = [
-  'Urgent (< 2 weeks)',
-  '1 – 2 Months',
-  '3 – 4 Months',
-  'Flexible / Ongoing',
-];
-
-const FAQS = [
-  {
-    q: 'How quickly can we start our collaboration?',
-    a: 'Typical onboarding takes 3–5 business days after contract signing and deposit confirmation. For urgent milestones, expedited sprint schedules can be arranged.',
-  },
-  {
-    q: 'How do you handle international time zones?',
-    a: 'Based in Kathmandu (UTC+5:45), I overlap seamlessly with European mornings, US Eastern early mornings, and Australian business afternoons with asynchronous Slack and Loom workflows.',
-  },
-  {
-    q: 'Do you provide full-stack web development as well as design?',
-    a: 'Yes. Beyond Figma and brand identity, I engineer high-performance web applications in React 19, TypeScript, Tailwind CSS, Next.js, and headless CMS platforms.',
-  },
-  {
-    q: 'Can you sign a Non-Disclosure Agreement (NDA)?',
-    a: 'Absolutely. A mutual NDA can be signed prior to exchanging proprietary wireframes, business models, or sensitive product specifications.',
-  },
-];
-
-const SOCIAL_CHANNELS = [
-  { name: 'Dribbble', handle: '@habib_ui', url: 'https://dribbble.com', role: 'Design Shots & WIP' },
-  { name: 'Behance', handle: 'habib-creatives', url: 'https://behance.net', role: 'Full Case Studies' },
-  { name: 'GitHub', handle: 'habib-dev', url: 'https://github.com', role: 'Open Source & Code' },
-  { name: 'LinkedIn', handle: 'bibash-habib', url: 'https://linkedin.com', role: 'Professional Network' },
-  { name: 'Instagram', handle: '@habib.folio', url: 'https://instagram.com', role: 'Visual Diary' },
+  'Select a Budget',
+  '< $5,000',
+  '$5,000 – $10,000',
+  '$10,000 – $25,000',
+  '$25,000+',
 ];
 
 export const ContactUsPage: React.FC<ContactUsPageProps> = ({
@@ -109,92 +90,153 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   onOpenAboutMe,
   isDarkMode = false,
 }) => {
-  const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
-  const [copiedPhone, setCopiedPhone] = useState<boolean>(false);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-  const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [currentTime, setCurrentTime] = useState<string>('');
-
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const [formData, setFormData] = useState<InquiryFormData>({
+  // Flow Step: 1 = Calendar & Time Selection, 2 = Form Details, 3 = Confirmed
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  // Time format toggle: 12h or 24h
+  const [is24Hour, setIs24Hour] = useState<boolean>(false);
+
+  // Selected Date & Time state
+  // Default to October 5, 2026 to match reference image
+  const [currentYear, setCurrentYear] = useState<number>(2026);
+  const [currentMonth, setCurrentMonth] = useState<number>(9); // 0-indexed, 9 = October
+  const [selectedDay, setSelectedDay] = useState<number>(5);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('2:30pm');
+  const [selectedTimezone, setSelectedTimezone] = useState<string>('Asia/Kolkata');
+  const [showTimezoneDropdown, setShowTimezoneDropdown] = useState<boolean>(false);
+
+  // Booking Form State
+  const [formData, setFormData] = useState({
     name: '',
+    organization: '',
     email: '',
-    company: '',
-    service: 'Brand & Identity',
-    budget: '$7,500 – $15,000',
-    timeline: '1 – 2 Months',
-    message: '',
+    countryCode: '+91',
+    phone: '',
+    socialLink: '',
+    budget: 'Select a Budget',
+    services: [] as string[],
+    notes: '',
   });
 
-  // Keep live Kathmandu local time indicator
-  useEffect(() => {
-    const updateTime = () => {
-      try {
-        const timeStr = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Kathmandu',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true,
-        }).format(new Date());
-        setCurrentTime(timeStr);
-      } catch {
-        setCurrentTime('12:00 PM (NPT)');
-      }
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
-  // Scroll to top on mount
+  // Scroll to top on mount or step change
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-    if (typeof window !== 'undefined') {
-      window.scrollTo(0, 0);
+  }, [step]);
+
+  // Month navigation
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  const handlePrevMonth = () => {
+    if (currentMonth === 0) {
+      setCurrentMonth(11);
+      setCurrentYear((y) => y - 1);
+    } else {
+      setCurrentMonth((m) => m - 1);
     }
-  }, []);
-
-  const handleCopyEmail = () => {
-    const emailToCopy = HERO_DATA.email || 'shabib240240@gmail.com';
-    navigator.clipboard.writeText(emailToCopy);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2400);
   };
 
-  const handleCopyPhone = () => {
-    navigator.clipboard.writeText('+977-9800000000');
-    setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2400);
+  const handleNextMonth = () => {
+    if (currentMonth === 11) {
+      setCurrentMonth(0);
+      setCurrentYear((y) => y + 1);
+    } else {
+      setCurrentMonth((m) => m + 1);
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Days calculation for current month
+  const getDaysInMonth = (year: number, month: number) => {
+    return new Date(year, month + 1, 0).getDate();
+  };
+
+  const getFirstDayOfMonth = (year: number, month: number) => {
+    return new Date(year, month, 1).getDay(); // 0 = Sunday, 1 = Monday...
+  };
+
+  const daysInCurrentMonth = getDaysInMonth(currentYear, currentMonth);
+  const startDayOffset = getFirstDayOfMonth(currentYear, currentMonth);
+
+  // Helper to format date strings
+  const getSelectedDateObj = () => {
+    return new Date(currentYear, currentMonth, selectedDay);
+  };
+
+  const getWeekdayName = (dayIndex: number) => {
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return days[dayIndex];
+  };
+
+  const getDayOrdinal = (n: number) => {
+    const s = ['th', 'st', 'nd', 'rd'];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  };
+
+  const selectedDateObj = getSelectedDateObj();
+  const selectedDateWeekdayShort = getWeekdayName(selectedDateObj.getDay());
+  const selectedDateFormatted = `${selectedDateWeekdayShort} ${getDayOrdinal(selectedDay)}`;
+
+  const fullDateString = selectedDateObj.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  // Calculate meeting end time (30 mins after start)
+  const calculateEndTime = (startTime: string) => {
+    if (!startTime) return '3:00 pm';
+    if (startTime.includes('am') || startTime.includes('pm')) {
+      const isPm = startTime.includes('pm');
+      const clean = startTime.replace('am', '').replace('pm', '');
+      const [hStr, mStr] = clean.split(':');
+      let h = parseInt(hStr, 10);
+      let m = parseInt(mStr, 10) + 30;
+      if (m >= 60) {
+        h = h + 1;
+        m = m - 60;
+      }
+      const period = isPm ? (h === 12 ? 'pm' : 'pm') : (h === 12 ? 'pm' : 'am');
+      const minFormatted = m === 0 ? '00' : m < 10 ? `0${m}` : `${m}`;
+      return `${h}:${minFormatted} ${period}`;
+    }
+    return '3:00 pm';
+  };
+
+  const handleSelectSlot = (slot: string) => {
+    setSelectedTimeSlot(slot);
+    setStep(2); // Advance to form step
+  };
+
+  const handleToggleService = (service: string) => {
+    setFormData((prev) => {
+      const exists = prev.services.includes(service);
+      if (exists) {
+        return { ...prev, services: prev.services.filter((s) => s !== service) };
+      }
+      return { ...prev, services: [...prev.services, service] };
+    });
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim()) return;
-
-    setIsSubmitting(true);
-    // Simulate real network submission
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 1200);
+    setStep(3); // Advance to confirmed
   };
 
-  const handleResetForm = () => {
-    setIsSubmitted(false);
-    setFormData({
-      name: '',
-      email: '',
-      company: '',
-      service: 'Brand & Identity',
-      budget: '$7,500 – $15,000',
-      timeline: '1 – 2 Months',
-      message: '',
-    });
+  const handleCopyMeetLink = () => {
+    navigator.clipboard.writeText('https://meet.google.com/habib-design-meet');
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2400);
   };
 
   return (
@@ -202,7 +244,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
       ref={scrollContainerRef}
       id="contact-us-page-container"
       className={`fixed inset-0 z-40 overflow-y-auto overflow-x-hidden font-sans transition-colors duration-300 ${
-        isDarkMode ? 'bg-[#0a0a0c] text-neutral-100' : 'bg-white text-[#111827]'
+        isDarkMode ? 'bg-[#090a0c] text-neutral-100' : 'bg-white text-[#111827]'
       }`}
     >
       {/* Universal Sticky Header */}
@@ -213,602 +255,763 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         theme={isDarkMode ? 'dark' : 'light'}
       />
 
-      {/* Main Page Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-10 sm:pb-16 lg:pb-20">
+      {/* Main Page Layout */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-16 lg:pb-24">
         
         {/* ========================================================================= */}
-        {/* SECTION 1: EDITORIAL HEADER & AVAILABILITY STATUS                         */}
+        {/* SECTION 1: EDITORIAL HEADER (MATCHING MY WORKS, ABOUT ME, SERVICES)       */}
         {/* ========================================================================= */}
-        <section id="contact-hero" className="space-y-8 sm:space-y-12 pb-12 sm:pb-16 border-b border-neutral-200 dark:border-neutral-800">
-          
-          {/* Top Row: Giant Heading on Left, Metadata & Coordinates on Right */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pt-4">
+        <section id="contact-hero-header" className="space-y-6 pb-10 sm:pb-14 border-b border-neutral-200 dark:border-neutral-800 mb-10 sm:mb-14">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4">
             
-            {/* Left: Giant Display Heading with Organic Accent */}
-            <div className="space-y-3 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#ff4500]/10 text-[#ff4500] border border-[#ff4500]/20">
-                <span className="w-2 h-2 rounded-full bg-[#ff4500] animate-pulse" />
-                Open For Commissions · 2026
-              </div>
-              <h1 className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.9] select-none ${
-                isDarkMode ? 'text-white' : 'text-[#050505]'
-              }`}>
-                Let’s <span className="text-[#ff4500]">Connect</span>
-              </h1>
-              <p className={`text-base sm:text-lg max-w-xl font-normal leading-relaxed pt-2 ${
-                isDarkMode ? 'text-neutral-400' : 'text-neutral-600'
-              }`}>
-                Have a new venture, product redesign, or high-stakes brand identity? Tell me about your timeline and vision.
-              </p>
+            {/* Left: Giant Display Heading */}
+            <div className="space-y-3 pb-1">
+              <motion.h1 
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.35 }}
+                variants={{
+                  hidden: {},
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.032,
+                      delayChildren: 0.04,
+                    },
+                  },
+                }}
+                className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.95] select-none ${
+                  isDarkMode ? 'text-white' : 'text-[#050505]'
+                }`}
+              >
+                {[
+                  { word: 'Contact', chars: ['C', 'o', 'n', 't', 'a', 'c', 't'] },
+                  { word: 'Us', chars: ['U', 's'] },
+                ].map((item, wordIdx) => (
+                  <span
+                    key={wordIdx}
+                    className={`inline-block whitespace-nowrap ${wordIdx === 0 ? 'mr-[0.26em]' : ''}`}
+                  >
+                    {item.chars.map((char, charIdx) => (
+                      <span key={charIdx} className="inline-block overflow-hidden pb-2 -mb-2 align-top">
+                        <motion.span
+                          className="inline-block"
+                          variants={{
+                            hidden: {
+                              y: '108%',
+                              opacity: 0,
+                              transition: {
+                                duration: 0.15,
+                              },
+                            },
+                            visible: {
+                              y: ['108%', '-2.8%', '0%'],
+                              opacity: [0, 0.95, 1],
+                              transition: {
+                                duration: 0.82,
+                                times: [0, 0.70, 1],
+                                ease: ['easeOut', 'easeInOut'],
+                              },
+                            },
+                          }}
+                        >
+                          {char}
+                        </motion.span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </motion.h1>
             </div>
 
-            {/* Right: Studio Coordinates & Time */}
-            <div className={`space-y-3 text-sm font-normal max-w-sm lg:pb-3 ${
+            {/* Right: Subtitle flank */}
+            <div className={`space-y-1.5 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
               isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
             }`}>
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-[#ff4500] shrink-0" />
-                <span className="tracking-tight">Kathmandu, Nepal · 27.7172° N, 85.3240° E</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#ff4500] shrink-0" />
-                <span className="font-mono text-xs tracking-wide">
-                  Local Time: <span className="font-semibold text-[#ff4500]">{currentTime || 'UTC+5:45'}</span>
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">Guaranteed response within 24 hours</span>
-              </div>
+              <p className="leading-snug">Where ideas turn into identities,</p>
+              <p className="leading-snug text-neutral-500 dark:text-neutral-400">crafting experiences that resonate.</p>
             </div>
 
           </div>
+        </section>
 
-          {/* Quick Direct Channel Cards (Email / Phone / Location / Meeting) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
+        {/* Two-Column Master Canvas */}
+        <div className="flex flex-col lg:flex-row items-start justify-start gap-8 lg:gap-10 xl:gap-12">
+          
+          {/* ========================================================================= */}
+          {/* LEFT OUTSIDE COLUMN: Clean, Compact Editorial Copy & Social Links         */}
+          {/* ========================================================================= */}
+          <div className="w-full lg:w-52 xl:w-56 shrink-0 space-y-6 pt-2">
             
-            {/* Card 1: Direct Primary Email */}
-            <div className={`p-5 sm:p-6 rounded-[22px] border transition-all duration-300 hover:shadow-lg ${
-              isDarkMode 
-                ? 'bg-[#121316] border-neutral-800 hover:border-neutral-700' 
-                : 'bg-neutral-50 border-neutral-200/90 hover:border-neutral-300'
-            }`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded-full bg-[#ff4500]/10 text-[#ff4500] flex items-center justify-center">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className={`p-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                    copiedEmail
-                      ? 'bg-emerald-500/10 text-emerald-600'
-                      : isDarkMode
-                      ? 'hover:bg-neutral-800 text-neutral-400 hover:text-white'
-                      : 'hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900'
-                  }`}
-                  title="Copy email to clipboard"
-                >
-                  {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-              <p className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold mb-1">
-                Primary Email
+            <div className="space-y-2">
+              <h2 className="font-sans font-semibold text-lg sm:text-xl text-neutral-900 dark:text-white tracking-tight leading-snug">
+                Let's Build Bold Together
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal leading-relaxed">
+                Whether you're ready to start a project or just exploring, we'd love to hear from you.
               </p>
+            </div>
+
+            {/* Email link */}
+            <div className="pt-1">
               <a
                 href={`mailto:${HERO_DATA.email || 'shabib240240@gmail.com'}`}
-                className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-white hover:text-[#ff4500] transition-colors truncate block"
+                className="font-bold text-base sm:text-lg text-neutral-900 dark:text-white hover:text-[#ff4500] dark:hover:text-[#ff4500] transition-colors inline-block"
               >
                 {HERO_DATA.email || 'shabib240240@gmail.com'}
               </a>
             </div>
 
-            {/* Card 2: Secondary / Studio Inquiries */}
-            <div className={`p-5 sm:p-6 rounded-[22px] border transition-all duration-300 hover:shadow-lg ${
-              isDarkMode 
-                ? 'bg-[#121316] border-neutral-800 hover:border-neutral-700' 
-                : 'bg-neutral-50 border-neutral-200/90 hover:border-neutral-300'
-            }`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded-full bg-[#ff4500]/10 text-[#ff4500] flex items-center justify-center">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
-                  Available
-                </span>
-              </div>
-              <p className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold mb-1">
-                Design Studio
-              </p>
+            {/* Social channels */}
+            <div className="space-y-2 pt-2 text-sm">
               <a
-                href="mailto:bibash.design@gmail.com"
-                className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-white hover:text-[#ff4500] transition-colors truncate block"
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-neutral-800 dark:text-neutral-300 hover:text-neutral-500 dark:hover:text-white transition-colors"
               >
-                bibash.design@gmail.com
+                Instagram
               </a>
-            </div>
-
-            {/* Card 3: Direct Phone & WhatsApp */}
-            <div className={`p-5 sm:p-6 rounded-[22px] border transition-all duration-300 hover:shadow-lg ${
-              isDarkMode 
-                ? 'bg-[#121316] border-neutral-800 hover:border-neutral-700' 
-                : 'bg-neutral-50 border-neutral-200/90 hover:border-neutral-300'
-            }`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded-full bg-[#ff4500]/10 text-[#ff4500] flex items-center justify-center">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyPhone}
-                  className={`p-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                    copiedPhone
-                      ? 'bg-emerald-500/10 text-emerald-600'
-                      : isDarkMode
-                      ? 'hover:bg-neutral-800 text-neutral-400 hover:text-white'
-                      : 'hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900'
-                  }`}
-                  title="Copy phone"
-                >
-                  {copiedPhone ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-              <p className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold mb-1">
-                WhatsApp & Direct
-              </p>
               <a
-                href="tel:+9779800000000"
-                className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-white hover:text-[#ff4500] transition-colors truncate block"
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-neutral-800 dark:text-neutral-300 hover:text-neutral-500 dark:hover:text-white transition-colors"
               >
-                +977 (980) 000-0000
-              </a>
-            </div>
-
-            {/* Card 4: 15-Min Discovery Call */}
-            <div className={`p-5 sm:p-6 rounded-[22px] border transition-all duration-300 hover:shadow-lg ${
-              isDarkMode 
-                ? 'bg-[#121316] border-neutral-800 hover:border-neutral-700' 
-                : 'bg-neutral-50 border-neutral-200/90 hover:border-neutral-300'
-            }`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded-full bg-[#ff4500]/10 text-[#ff4500] flex items-center justify-center">
-                  <Calendar className="w-5 h-5" />
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-neutral-400" />
-              </div>
-              <p className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold mb-1">
-                Virtual Coffee
-              </p>
-              <a
-                href={`mailto:${HERO_DATA.email || 'shabib240240@gmail.com'}?subject=Discovery%20Call%20Request`}
-                className="text-sm sm:text-base font-semibold text-[#ff4500] hover:underline truncate block"
-              >
-                Book 15-Min Intro ↗
+                Linkedin
               </a>
             </div>
 
           </div>
 
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 2: INTERACTIVE PROJECT INQUIRY FORM & STUDIO INTEL                */}
-        {/* ========================================================================= */}
-        <section id="contact-form-section" className="py-12 sm:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+          {/* ========================================================================= */}
+          {/* RIGHT MAIN CARD CONTAINER: Modern Zero-Shadow Border Box                  */}
+          {/* ========================================================================= */}
+          <div className="flex-1 w-full border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-white dark:bg-[#0c0d10] overflow-hidden">
             
-            {/* Left 7 Cols: The Project Inquiry Form */}
-            <div className="lg:col-span-7">
-              <div className={`p-6 sm:p-10 rounded-[28px] border shadow-xl relative overflow-hidden transition-colors ${
-                isDarkMode 
-                  ? 'bg-[#111215] border-neutral-800/90' 
-                  : 'bg-white border-neutral-200/90'
-              }`}>
-                {/* Subtle orange accent glow inside card */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[#ff4500]/5 rounded-full blur-[100px] pointer-events-none" />
-
-                <div className="relative z-10">
-                  <div className="space-y-2 mb-8">
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
-                      Start a Project Inquiry
-                    </h2>
-                    <p className={`text-sm ${isDarkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>
-                      Fill in the brief below. I review all inquiries personally and reply within one business day.
-                    </p>
-                  </div>
-
-                  {/* Form Submission Success Banner */}
-                  <AnimatePresence>
-                    {isSubmitted ? (
-                      <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -15 }}
-                        className={`p-8 rounded-2xl border text-center space-y-4 my-6 ${
-                          isDarkMode
-                            ? 'bg-emerald-950/20 border-emerald-800/40 text-neutral-100'
-                            : 'bg-emerald-50 border-emerald-200 text-neutral-900'
-                        }`}
-                      >
-                        <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto">
-                          <CheckCircle2 className="w-8 h-8" />
-                        </div>
-                        <h3 className="font-display font-semibold text-xl sm:text-2xl text-emerald-600 dark:text-emerald-400">
-                          Thank You, {formData.name || 'Friend'}!
-                        </h3>
-                        <p className="text-sm max-w-md mx-auto text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                          Your project brief has been received. I am reviewing your scope for <span className="font-semibold text-neutral-900 dark:text-white">{formData.service}</span> and will reply directly to <span className="font-semibold text-[#ff4500]">{formData.email}</span> within 24 hours.
-                        </p>
-                        <div className="pt-2">
-                          <button
-                            type="button"
-                            onClick={handleResetForm}
-                            className="px-5 py-2 rounded-full text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 transition-opacity cursor-pointer"
-                          >
-                            Send Another Message
-                          </button>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-7">
-                        
-                        {/* 1. Name & Email Row */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                          <div className="space-y-2">
-                            <label 
-                              htmlFor="contact-name" 
-                              className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
-                            >
-                              Your Name <span className="text-[#ff4500]">*</span>
-                            </label>
-                            <input
-                              id="contact-name"
-                              type="text"
-                              required
-                              value={formData.name}
-                              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                              placeholder="e.g. Alex Morgan"
-                              className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#ff4500]/30 focus:border-[#ff4500] ${
-                                isDarkMode 
-                                  ? 'bg-[#18191d] border-neutral-700 text-white placeholder-neutral-500' 
-                                  : 'bg-neutral-50 border-neutral-300 text-neutral-900 placeholder-neutral-400'
-                              }`}
-                            />
-                          </div>
-
-                          <div className="space-y-2">
-                            <label 
-                              htmlFor="contact-email" 
-                              className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
-                            >
-                              Email Address <span className="text-[#ff4500]">*</span>
-                            </label>
-                            <input
-                              id="contact-email"
-                              type="email"
-                              required
-                              value={formData.email}
-                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                              placeholder="e.g. alex@company.com"
-                              className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#ff4500]/30 focus:border-[#ff4500] ${
-                                isDarkMode 
-                                  ? 'bg-[#18191d] border-neutral-700 text-white placeholder-neutral-500' 
-                                  : 'bg-neutral-50 border-neutral-300 text-neutral-900 placeholder-neutral-400'
-                              }`}
-                            />
-                          </div>
-                        </div>
-
-                        {/* 2. Company / Organization (Optional) */}
-                        <div className="space-y-2">
-                          <label 
-                            htmlFor="contact-company" 
-                            className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
-                          >
-                            Company / Venture (Optional)
-                          </label>
-                          <input
-                            id="contact-company"
-                            type="text"
-                            value={formData.company}
-                            onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                            placeholder="e.g. Acme Studios or Early-stage AI Startup"
-                            className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#ff4500]/30 focus:border-[#ff4500] ${
-                              isDarkMode 
-                                  ? 'bg-[#18191d] border-neutral-700 text-white placeholder-neutral-500' 
-                                  : 'bg-neutral-50 border-neutral-300 text-neutral-900 placeholder-neutral-400'
-                            }`}
-                          />
-                        </div>
-
-                        {/* 3. Service Requirement Selection */}
-                        <div className="space-y-2.5">
-                          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
-                            Service Needed <span className="text-[#ff4500]">*</span>
-                          </label>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
-                            {SERVICES_OPTIONS.map((srv) => {
-                              const isSelected = formData.service === srv.label;
-                              const Icon = srv.icon;
-                              return (
-                                <button
-                                  key={srv.id}
-                                  type="button"
-                                  onClick={() => setFormData({ ...formData, service: srv.label })}
-                                  className={`p-3 rounded-xl text-left border text-xs font-medium transition-all flex flex-col justify-between gap-2 cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-[#ff4500] text-white border-[#ff4500] shadow-md shadow-[#ff4500]/20'
-                                      : isDarkMode
-                                      ? 'bg-[#18191d] border-neutral-800 text-neutral-300 hover:border-neutral-700'
-                                      : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-300'
-                                  }`}
-                                >
-                                  <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#ff4500]'}`} />
-                                  <span>{srv.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 4. Estimated Budget Range */}
-                        <div className="space-y-2.5">
-                          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
-                            Estimated Budget
-                          </label>
-                          <div className="flex flex-wrap gap-2">
-                            {BUDGET_OPTIONS.map((b) => {
-                              const isSelected = formData.budget === b;
-                              return (
-                                <button
-                                  key={b}
-                                  type="button"
-                                  onClick={() => setFormData({ ...formData, budget: b })}
-                                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white font-semibold'
-                                      : isDarkMode
-                                      ? 'bg-neutral-900/60 border-neutral-800 text-neutral-300 hover:border-neutral-700'
-                                      : 'bg-neutral-100 border-neutral-300/80 text-neutral-700 hover:border-neutral-400'
-                                  }`}
-                                >
-                                  {b}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 5. Timeline */}
-                        <div className="space-y-2.5">
-                          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
-                            Target Launch Timeline
-                          </label>
-                          <div className="flex flex-wrap gap-2">
-                            {TIMELINE_OPTIONS.map((t) => {
-                              const isSelected = formData.timeline === t;
-                              return (
-                                <button
-                                  key={t}
-                                  type="button"
-                                  onClick={() => setFormData({ ...formData, timeline: t })}
-                                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white font-semibold'
-                                      : isDarkMode
-                                      ? 'bg-neutral-900/60 border-neutral-800 text-neutral-300 hover:border-neutral-700'
-                                      : 'bg-neutral-100 border-neutral-300/80 text-neutral-700 hover:border-neutral-400'
-                                  }`}
-                                >
-                                  {t}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 6. Message / Scope Details */}
-                        <div className="space-y-2">
-                          <label 
-                            htmlFor="contact-message" 
-                            className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
-                          >
-                            Project Vision & Objectives <span className="text-[#ff4500]">*</span>
-                          </label>
-                          <textarea
-                            id="contact-message"
-                            required
-                            rows={5}
-                            value={formData.message}
-                            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                            placeholder="Tell me about what you are building, existing websites/links, core goals, and any specific aesthetic inspirations..."
-                            className={`w-full px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#ff4500]/30 focus:border-[#ff4500] resize-y ${
-                              isDarkMode 
-                                ? 'bg-[#18191d] border-neutral-700 text-white placeholder-neutral-500' 
-                                : 'bg-neutral-50 border-neutral-300 text-neutral-900 placeholder-neutral-400'
-                            }`}
-                          />
-                        </div>
-
-                        {/* Submit Action Button */}
-                        <div className="pt-2">
-                          <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-full bg-[#ff4500] hover:bg-[#e03d00] text-white font-semibold text-sm shadow-xl shadow-[#ff4500]/25 transition-all duration-300 hover:scale-101 active:scale-98 cursor-pointer disabled:opacity-50"
-                          >
-                            {isSubmitting ? (
-                              <>
-                                <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                                <span>Transmitting Brief...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>Send Project Inquiry</span>
-                                <Send className="w-4 h-4 -rotate-12 translate-y-[-1px]" />
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                      </form>
-                    )}
-                  </AnimatePresence>
-
-                </div>
-              </div>
-            </div>
-
-            {/* Right 5 Cols: Social Ecosystem, Guarantees & FAQs */}
-            <div className="lg:col-span-5 space-y-8">
+            <AnimatePresence mode="wait">
               
-              {/* Studio Collaboration Guarantees */}
-              <div className={`p-6 sm:p-7 rounded-[26px] border transition-colors ${
-                isDarkMode ? 'bg-[#121316] border-neutral-800' : 'bg-neutral-50 border-neutral-200'
-              }`}>
-                <h3 className="font-display font-semibold text-lg text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[#ff4500]" />
-                  <span>The Habib Guarantee</span>
-                </h3>
-                <ul className="space-y-3.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300">
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff4500] mt-2 shrink-0" />
-                    <span><strong className="text-neutral-900 dark:text-white">Direct Principal Access:</strong> You collaborate exclusively with me—no outsourced juniors or account managers.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff4500] mt-2 shrink-0" />
-                    <span><strong className="text-neutral-900 dark:text-white">Production-Ready Engineering:</strong> Pixel-perfect design systems paired with clean TypeScript and React 19 source code.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff4500] mt-2 shrink-0" />
-                    <span><strong className="text-neutral-900 dark:text-white">Milestone Transparency:</strong> Weekly sprint demos, shared Figma files, and continuous Loom walk-throughs.</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Verified Design & Social Networks */}
-              <div className={`p-6 sm:p-7 rounded-[26px] border transition-colors ${
-                isDarkMode ? 'bg-[#121316] border-neutral-800' : 'bg-neutral-50 border-neutral-200'
-              }`}>
-                <h3 className="font-display font-semibold text-lg text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-[#ff4500]" />
-                  <span>Verified Online Networks</span>
-                </h3>
-                <div className="space-y-2.5">
-                  {SOCIAL_CHANNELS.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-200 ${
-                        isDarkMode
-                          ? 'bg-[#18191d] border-neutral-800/80 hover:border-neutral-700 hover:bg-neutral-800/50'
-                          : 'bg-white border-neutral-200/80 hover:border-neutral-300 hover:bg-neutral-100/50'
-                      }`}
-                    >
-                      <div>
-                        <p className="text-xs font-semibold text-neutral-900 dark:text-white">
-                          {item.name}
-                        </p>
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          {item.role} · <span className="font-mono text-[#ff4500]">{item.handle}</span>
-                        </p>
+              {/* --------------------------------------------------------------------- */}
+              {/* STEP 1: CALENDAR & TIME SLOT SELECTION                                */}
+              {/* --------------------------------------------------------------------- */}
+              {step === 1 && (
+                <motion.div
+                  key="step-1"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800"
+                >
+                  
+                  {/* Sub-column 1: Meeting Profile & Meta */}
+                  <div className="w-full lg:w-60 xl:w-64 p-7 sm:p-8 space-y-6 flex flex-col justify-between shrink-0">
+                    <div className="space-y-4">
+                      {/* Logo Mark Icon */}
+                      <div className="w-8 h-8 rounded-full bg-[#ff4500] text-white flex items-center justify-center font-serif font-bold text-sm select-none">
+                        H
                       </div>
-                      <ExternalLink className="w-4 h-4 text-neutral-400 group-hover:text-[#ff4500] transition-colors" />
-                    </a>
-                  ))}
-                </div>
-              </div>
+                      
+                      <div className="space-y-1">
+                        <span className="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-medium">
+                          Habib Studio
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                          Discovery Call
+                        </h2>
+                      </div>
 
-              {/* Frequently Asked Inquiries */}
-              <div className={`p-6 sm:p-7 rounded-[26px] border transition-colors ${
-                isDarkMode ? 'bg-[#121316] border-neutral-800' : 'bg-neutral-50 border-neutral-200'
-              }`}>
-                <h3 className="font-display font-semibold text-lg text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-[#ff4500]" />
-                  <span>Frequently Asked</span>
-                </h3>
-                <div className="space-y-3">
-                  {FAQS.map((faq, idx) => {
-                    const isOpen = activeFaq === idx;
-                    return (
-                      <div 
-                        key={faq.q}
-                        className={`border rounded-xl transition-all overflow-hidden ${
-                          isDarkMode ? 'border-neutral-800' : 'border-neutral-200'
-                        }`}
-                      >
+                      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
+                        Book a 1:1 discovery call with Habib.<br />
+                        Duration: 30 minutes
+                      </p>
+                    </div>
+
+                    {/* Metadata Items */}
+                    <div className="space-y-3.5 pt-6 border-t border-neutral-100 dark:border-neutral-800/80">
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                        <Clock className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                        <span>30m</span>
+                      </div>
+
+                      {/* Google Meet icon with real brand SVG */}
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                          <rect x="3" y="5" width="12" height="14" rx="2" fill="#00832d" />
+                          <path d="M15 9.5L20.5 5.5V18.5L15 14.5V9.5Z" fill="#0066da" />
+                          <path d="M3 7C3 5.89543 3.89543 5 5 5H9.5V12H3V7Z" fill="#00ac47" />
+                          <path d="M9.5 12H15V19H13.5C12.3954 19 11.5 18.1046 11.5 17V12H9.5Z" fill="#ea4335" />
+                          <path d="M3 12H9.5V19H5C3.89543 19 3 18.1046 3 17V12Z" fill="#2684fc" />
+                          <path d="M9.5 5H13C14.1046 5 15 5.89543 15 7V12H9.5V5Z" fill="#ffba00" />
+                        </svg>
+                        <span>Google Meet</span>
+                      </div>
+
+                      {/* Timezone Switcher */}
+                      <div className="relative">
                         <button
                           type="button"
-                          onClick={() => setActiveFaq(isOpen ? null : idx)}
-                          className="w-full p-3.5 text-left text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 cursor-pointer"
+                          onClick={() => setShowTimezoneDropdown(!showTimezoneDropdown)}
+                          className="flex items-center gap-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
                         >
-                          <span className="text-neutral-900 dark:text-white">{faq.q}</span>
-                          <ChevronDown className={`w-4 h-4 text-[#ff4500] transition-transform duration-200 shrink-0 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`} />
+                          <Globe className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                          <span>{selectedTimezone}</span>
+                          <ChevronDown className="w-3.5 h-3.5 text-neutral-400 ml-0.5" />
                         </button>
-                        {isOpen && (
-                          <div className={`px-3.5 pb-3.5 text-xs leading-relaxed ${
-                            isDarkMode ? 'text-neutral-400' : 'text-neutral-600'
-                          }`}>
-                            {faq.a}
+
+                        {showTimezoneDropdown && (
+                          <div className="absolute left-0 bottom-full mb-2 w-56 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-1 z-30">
+                            {TIMEZONES.map((tz) => (
+                              <button
+                                key={tz.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedTimezone(tz.id);
+                                  setShowTimezoneDropdown(false);
+                                }}
+                                className={`w-full text-left px-3 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between ${
+                                  selectedTimezone === tz.id
+                                    ? 'bg-neutral-100 dark:bg-neutral-800 font-medium text-neutral-900 dark:text-white'
+                                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60'
+                                }`}
+                              >
+                                <span>{tz.label}</span>
+                                {selectedTimezone === tz.id && <Check className="w-3.5 h-3.5 text-neutral-900 dark:text-white" />}
+                              </button>
+                            ))}
                           </div>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
+                    </div>
+                  </div>
 
-            </div>
+                  {/* Sub-column 2: Interactive Calendar Grid with generous outer blank space */}
+                  <div className="flex-1 p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center min-w-[320px]">
+                    <div className="w-full max-w-[350px] sm:max-w-[360px] mx-auto space-y-5">
+                      
+                      {/* Month Navigator Header */}
+                      <div className="flex items-center justify-between pb-1">
+                        <h3 className="font-semibold text-base sm:text-lg text-neutral-900 dark:text-white tracking-tight">
+                          {monthNames[currentMonth]} <span className="font-normal text-neutral-500 dark:text-neutral-400">{currentYear}</span>
+                        </h3>
+                        <div className="flex items-center gap-1 text-neutral-400">
+                          <button
+                            type="button"
+                            onClick={handlePrevMonth}
+                            aria-label="Previous month"
+                            className="p-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleNextMonth}
+                            aria-label="Next month"
+                            className="p-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Day Names Row */}
+                      <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+                        {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((d) => (
+                          <div key={d} className="text-[11px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 tracking-wider">
+                            {d}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Calendar Days Matrix - Bigger, Tightened, Reduced Cornerness */}
+                      <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center pt-1">
+                        {/* Blank cells before start of month */}
+                        {Array.from({ length: startDayOffset }).map((_, idx) => (
+                          <div key={`empty-${idx}`} className="aspect-square w-full" />
+                        ))}
+
+                        {/* Day cells */}
+                        {Array.from({ length: daysInCurrentMonth }).map((_, idx) => {
+                          const dayNum = idx + 1;
+                          const dateObj = new Date(currentYear, currentMonth, dayNum);
+                          const dayOfWeek = dateObj.getDay();
+                          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
+                          const isSelected = selectedDay === dayNum;
+
+                          // Availability dot on Day 3
+                          const hasDot = dayNum === 3;
+
+                          // Days 1 to 4 before the available commissions block in October 2026
+                          const isPriorInactive = currentYear === 2026 && currentMonth === 9 && dayNum < 5;
+
+                          if (isWeekend || isPriorInactive) {
+                            return (
+                              <button
+                                key={`day-${dayNum}`}
+                                type="button"
+                                onClick={() => setSelectedDay(dayNum)}
+                                className={`aspect-square w-full rounded-md flex flex-col items-center justify-center text-sm sm:text-base transition-colors cursor-pointer relative ${
+                                  isSelected
+                                    ? 'bg-[#2a2b2e] dark:bg-white text-white dark:text-neutral-900 font-semibold'
+                                    : 'text-neutral-700 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/60 font-normal'
+                                }`}
+                              >
+                                <span>{dayNum}</span>
+                                {hasDot && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-neutral-900 dark:bg-white absolute bottom-1" />
+                                )}
+                              </button>
+                            );
+                          }
+
+                          // Available weekday square box with reduced cornerness
+                          return (
+                            <button
+                              key={`day-${dayNum}`}
+                              type="button"
+                              onClick={() => setSelectedDay(dayNum)}
+                              className={`aspect-square w-full rounded-md flex items-center justify-center text-sm sm:text-base transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#2a2b2e] dark:bg-white text-white dark:text-neutral-900 font-semibold'
+                                  : 'bg-[#eaedf0] dark:bg-[#1e1f24] hover:bg-[#dde1e7] dark:hover:bg-[#282a30] text-neutral-900 dark:text-neutral-100 font-medium'
+                              }`}
+                            >
+                              <span>{dayNum}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* Sub-column 3: Time Slot Column with matching breathing room */}
+                  <div className="w-full lg:w-56 p-7 sm:p-8 space-y-5 shrink-0">
+                    
+                    {/* Header: Selected day + 12h/24h Toggle Pill */}
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <span className="font-semibold text-sm sm:text-base text-neutral-900 dark:text-white">
+                        {selectedDateFormatted}
+                      </span>
+                      
+                      {/* 12h / 24h Toggle */}
+                      <div className="inline-flex items-center rounded-md border border-neutral-200 dark:border-neutral-800 p-0.5 bg-neutral-50 dark:bg-neutral-900 text-[11px] font-medium">
+                        <button
+                          type="button"
+                          onClick={() => setIs24Hour(false)}
+                          className={`px-2 py-0.5 rounded transition-colors ${
+                            !is24Hour
+                              ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold'
+                              : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-white'
+                          }`}
+                        >
+                          12h
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIs24Hour(true)}
+                          className={`px-2 py-0.5 rounded transition-colors ${
+                            is24Hour
+                              ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold'
+                              : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-white'
+                          }`}
+                        >
+                          24h
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Time Slots List */}
+                    <div className="space-y-2 pt-1">
+                      {(is24Hour ? TIME_SLOTS_24H : TIME_SLOTS_12H).map((slot) => {
+                        const isSlotSelected = selectedTimeSlot === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => handleSelectSlot(slot)}
+                            className={`w-full py-2.5 px-4 text-center rounded-lg border text-sm font-medium transition-all cursor-pointer ${
+                              isSlotSelected
+                                ? 'border-neutral-900 dark:border-white bg-neutral-50 dark:bg-neutral-800 text-neutral-950 dark:text-white'
+                                : 'border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-white bg-white dark:bg-transparent'
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                  </div>
+
+                </motion.div>
+              )}
+
+              {/* --------------------------------------------------------------------- */}
+              {/* STEP 2: BOOKING FORM DETAILS (Image 2)                                */}
+              {/* --------------------------------------------------------------------- */}
+              {step === 2 && (
+                <motion.div
+                  key="step-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="flex flex-col md:flex-row items-stretch divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800"
+                >
+                  
+                  {/* Left Column: Meeting Summary & Confirmed Slot Details */}
+                  <div className="w-full md:w-72 lg:w-80 p-6 sm:p-8 space-y-6 shrink-0">
+                    <div className="space-y-4">
+                      {/* Logo Icon */}
+                      <div className="w-8 h-8 rounded-full bg-[#ff4500] text-white flex items-center justify-center font-serif font-bold text-sm select-none">
+                        H
+                      </div>
+
+                      <div className="space-y-1">
+                        <span className="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-medium">
+                          Habib Studio
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                          Discovery Call
+                        </h2>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
+                        Book a 1:1 discovery call with Habib.<br />
+                        Duration: 30 minutes
+                      </p>
+                    </div>
+
+                    {/* Confirmed Date & Time Block matching image */}
+                    <div className="space-y-3.5 pt-4 border-t border-neutral-100 dark:border-neutral-800/80">
+                      
+                      <div className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-800 dark:text-neutral-200">
+                        <CalendarIcon className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5">
+                          <p className="font-medium text-neutral-900 dark:text-white">
+                            {fullDateString}
+                          </p>
+                          <p className="text-neutral-500 dark:text-neutral-400 text-xs">
+                            {selectedTimeSlot} – {calculateEndTime(selectedTimeSlot)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                        <Clock className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                        <span>30m</span>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                          <rect x="3" y="5" width="12" height="14" rx="2" fill="#00832d" />
+                          <path d="M15 9.5L20.5 5.5V18.5L15 14.5V9.5Z" fill="#0066da" />
+                          <path d="M3 7C3 5.89543 3.89543 5 5 5H9.5V12H3V7Z" fill="#00ac47" />
+                          <path d="M9.5 12H15V19H13.5C12.3954 19 11.5 18.1046 11.5 17V12H9.5Z" fill="#ea4335" />
+                          <path d="M3 12H9.5V19H5C3.89543 19 3 18.1046 3 17V12Z" fill="#2684fc" />
+                          <path d="M9.5 5H13C14.1046 5 15 5.89543 15 7V12H9.5V5Z" fill="#ffba00" />
+                        </svg>
+                        <span>Google Meet</span>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                        <Globe className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                        <span>{selectedTimezone}</span>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* Right Column: Full Cal Form */}
+                  <div className="flex-1 p-6 sm:p-8">
+                    <form onSubmit={handleFormSubmit} className="space-y-4 sm:space-y-5">
+                      
+                      {/* 1. Your Name */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Your name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                        />
+                      </div>
+
+                      {/* 2. Organization Name */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Organization Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Your Organization Name"
+                          value={formData.organization}
+                          onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                        />
+                      </div>
+
+                      {/* 3. Email Address */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Email address *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                        />
+                      </div>
+
+                      {/* 4. Phone Number with Flag Selector */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                            Phone number *
+                          </label>
+                          <Info className="w-3.5 h-3.5 text-neutral-400" />
+                        </div>
+                        <div className="flex items-center rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-hidden focus-within:border-neutral-900 dark:focus-within:border-white transition-colors">
+                          <div className="relative border-r border-neutral-200 dark:border-neutral-700">
+                            <select
+                              value={formData.countryCode}
+                              onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
+                              className="appearance-none bg-transparent pl-3 pr-7 py-2.5 text-xs text-neutral-800 dark:text-neutral-200 cursor-pointer focus:outline-none"
+                            >
+                              {COUNTRY_CODES.map((c) => (
+                                <option key={c.code} value={c.code} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white">
+                                  {c.flag} {c.code}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-3 h-3 text-neutral-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
+                          <input
+                            type="tel"
+                            required
+                            placeholder="Phone number"
+                            value={formData.phone}
+                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                            className="flex-1 px-3 py-2.5 bg-transparent text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {/* 5. Social Link */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Social Link
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Your Social Link (optional)"
+                          value={formData.socialLink}
+                          onChange={(e) => setFormData({ ...formData, socialLink: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                        />
+                      </div>
+
+                      {/* 6. Budget */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Budget *
+                        </label>
+                        <div className="relative">
+                          <select
+                            required
+                            value={formData.budget}
+                            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                            className="w-full appearance-none px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white cursor-pointer focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                          >
+                            {BUDGET_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white">
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                      </div>
+
+                      {/* 7. What services are you interested in? */}
+                      <div className="space-y-2.5 pt-1">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          What services are you interested in? *
+                        </label>
+                        <div className="space-y-2">
+                          {SERVICES_LIST.map((srv) => {
+                            const isChecked = formData.services.includes(srv);
+                            return (
+                              <label
+                                key={srv}
+                                className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 cursor-pointer select-none"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => handleToggleService(srv)}
+                                  className="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-0 cursor-pointer accent-neutral-900 dark:accent-neutral-100"
+                                />
+                                <span>{srv}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* 8. Additional Notes */}
+                      <div className="space-y-1.5 pt-1">
+                        <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 block">
+                          Additional notes *
+                        </label>
+                        <textarea
+                          rows={3}
+                          required
+                          placeholder="Please share anything that will help prepare for our meeting."
+                          value={formData.notes}
+                          onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors resize-y"
+                        />
+                      </div>
+
+                      {/* Disclaimer */}
+                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 pt-1 leading-normal">
+                        By proceeding, you agree to Cal.com's <span className="underline hover:text-neutral-900 dark:hover:text-white cursor-pointer">Terms</span> and <span className="underline hover:text-neutral-900 dark:hover:text-white cursor-pointer">Privacy Policy</span>.
+                      </p>
+
+                      {/* Action Buttons at Bottom Right */}
+                      <div className="flex items-center justify-end gap-3 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="px-4 py-2 text-xs sm:text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+                        >
+                          Back
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-semibold text-xs sm:text-sm hover:opacity-90 transition-opacity cursor-pointer"
+                        >
+                          Confirm
+                        </button>
+                      </div>
+
+                    </form>
+                  </div>
+
+                </motion.div>
+              )}
+
+              {/* --------------------------------------------------------------------- */}
+              {/* STEP 3: MEETING CONFIRMED SCREEN                                      */}
+              {/* --------------------------------------------------------------------- */}
+              {step === 3 && (
+                <motion.div
+                  key="step-3"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="p-8 sm:p-12 lg:p-16 text-center space-y-6 max-w-2xl mx-auto"
+                >
+                  <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+
+                  <div className="space-y-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                      This meeting is scheduled
+                    </h2>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
+                      We sent an invitation email to <span className="font-semibold text-neutral-900 dark:text-white">{formData.email}</span> with calendar invite details and the video conference link.
+                    </p>
+                  </div>
+
+                  {/* Summary Box */}
+                  <div className="border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 text-left space-y-3 bg-neutral-50/50 dark:bg-neutral-900/40">
+                    <div className="flex items-center gap-3">
+                      <div className="w-7 h-7 rounded-full bg-[#ff4500] text-white flex items-center justify-center font-serif font-bold text-xs select-none">
+                        H
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm text-neutral-900 dark:text-white">
+                          Project Discovery with Habib
+                        </p>
+                        <p className="text-xs text-neutral-500">
+                          {fullDateString} · {selectedTimeSlot} – {calculateEndTime(selectedTimeSlot)} ({selectedTimezone})
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                          <rect x="3" y="5" width="12" height="14" rx="2" fill="#00832d" />
+                          <path d="M15 9.5L20.5 5.5V18.5L15 14.5V9.5Z" fill="#0066da" />
+                          <path d="M3 7C3 5.89543 3.89543 5 5 5H9.5V12H3V7Z" fill="#00ac47" />
+                          <path d="M9.5 12H15V19H13.5C12.3954 19 11.5 18.1046 11.5 17V12H9.5Z" fill="#ea4335" />
+                          <path d="M3 12H9.5V19H5C3.89543 19 3 18.1046 3 17V12Z" fill="#2684fc" />
+                          <path d="M9.5 5H13C14.1046 5 15 5.89543 15 7V12H9.5V5Z" fill="#ffba00" />
+                        </svg>
+                        <span className="font-mono text-neutral-600 dark:text-neutral-400">meet.google.com/habib-design-meet</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyMeetLink}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-white dark:hover:bg-neutral-800 font-medium text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer w-fit"
+                      >
+                        {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStep(1);
+                        setFormData({
+                          name: '',
+                          organization: '',
+                          email: '',
+                          countryCode: '+91',
+                          phone: '',
+                          socialLink: '',
+                          budget: 'Select a Budget',
+                          services: [],
+                          notes: '',
+                        });
+                      }}
+                      className="px-5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs sm:text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+                    >
+                      Schedule another meeting
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onNavigateHome || onBack}
+                      className="px-5 py-2.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                      Return to Home
+                    </button>
+                  </div>
+
+                </motion.div>
+              )}
+
+            </AnimatePresence>
 
           </div>
-        </section>
 
-        {/* ========================================================================= */}
-        {/* SECTION 3: BOTTOM EDITORIAL BANNER                                        */}
-        {/* ========================================================================= */}
-        <section className={`mt-8 sm:mt-12 p-8 sm:p-12 lg:p-16 rounded-[32px] text-white relative overflow-hidden ${
-          isDarkMode ? 'bg-[#16171b] border border-neutral-800' : 'bg-[#111215]'
-        }`}>
-          {/* Ambient orange lighting */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#ff4500]/15 rounded-full blur-[120px] pointer-events-none" />
-          
-          <div className="relative z-10 max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-            <div className="space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#ff4500]/20 text-[#ff4500] uppercase tracking-wider">
-                Direct Collaboration
-              </span>
-              <h3 className="font-display font-normal text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-tight">
-                Prefer to explore previous works first?
-              </h3>
-              <p className="text-sm sm:text-base text-neutral-400 max-w-lg">
-                Inspect 85+ production design case studies, design systems, and vector identities.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onOpenMyWork}
-                className="px-6 py-3 rounded-full bg-white text-neutral-950 hover:bg-neutral-100 font-semibold text-sm transition-all duration-300 shadow-md cursor-pointer hover:scale-102"
-              >
-                Browse Works
-              </button>
-              <button
-                type="button"
-                onClick={onOpenMyServices}
-                className="px-6 py-3 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white font-semibold text-sm transition-all duration-300 border border-neutral-700 cursor-pointer"
-              >
-                View Services
-              </button>
-            </div>
-          </div>
-        </section>
+        </div>
 
       </main>
 
@@ -823,7 +1026,9 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         onOpenMyServices={onOpenMyServices}
         onOpenMyWork={onOpenMyWork}
         onOpenAboutMe={onOpenAboutMe}
+        variant={isDarkMode ? 'dark' : 'light'}
         theme={isDarkMode ? 'dark' : 'light'}
+        bgClassName={isDarkMode ? 'bg-[#0a0a0a]' : 'bg-white'}
       />
     </div>
   );

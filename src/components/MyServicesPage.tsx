@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Sun, Moon } from 'lucide-react';
 import { UniversalHeader } from './UniversalHeader';
+import { Footer } from './Footer';
 import logoDesignImg from '../assets/images/regenerated_image_1788657650492.png';
 import posterGraphicsImg from '../assets/images/regenerated_image_1788659130727.png';
 import webDesignImg from '../assets/images/regenerated_image_1788659840053.png';
@@ -213,12 +214,61 @@ export const MyServicesPage: React.FC<MyServicesPageProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pt-4">
             
             {/* Left: Giant Display Heading */}
-            <div className="space-y-3">
-              <h1 className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.9] select-none ${
-                isDarkMode ? 'text-white' : 'text-[#050505]'
-              }`}>
-                Services
-              </h1>
+            <div className="space-y-3 pb-1">
+              <motion.h1
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.35 }}
+                variants={{
+                  hidden: {},
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.032,
+                      delayChildren: 0.04,
+                    },
+                  },
+                }}
+                className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.95] select-none ${
+                  isDarkMode ? 'text-white' : 'text-[#050505]'
+                }`}
+              >
+                {[
+                  { word: 'Services', chars: ['S', 'e', 'r', 'v', 'i', 'c', 'e', 's'] },
+                ].map((item, wordIdx) => (
+                  <span
+                    key={wordIdx}
+                    className="inline-block whitespace-nowrap"
+                  >
+                    {item.chars.map((char, charIdx) => (
+                      <span key={charIdx} className="inline-block overflow-hidden pb-2 -mb-2 align-top">
+                        <motion.span
+                          className="inline-block"
+                          variants={{
+                            hidden: {
+                              y: '108%',
+                              opacity: 0,
+                              transition: {
+                                duration: 0.15,
+                              },
+                            },
+                            visible: {
+                              y: ['108%', '-2.8%', '0%'],
+                              opacity: [0, 0.95, 1],
+                              transition: {
+                                duration: 0.82,
+                                times: [0, 0.70, 1],
+                                ease: ['easeOut', 'easeInOut'],
+                              },
+                            },
+                          }}
+                        >
+                          {char}
+                        </motion.span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </motion.h1>
             </div>
 
             {/* Right: Subtitle & Coordinates (matching image & My Work) */}
@@ -452,34 +502,53 @@ export const MyServicesPage: React.FC<MyServicesPageProps> = ({
           );
         })}
 
-        {/* Final Conclusion Sticky Card */}
+        {/* Final Conclusion Card */}
         <section
           id="service-section-finish"
-          className="sticky top-0 z-[70] w-full bg-neutral-950 text-white border-t border-neutral-800 shadow-none rounded-none overflow-hidden scroll-mt-2"
-          style={{ minHeight: '100vh' }}
+          className={`w-full py-16 sm:py-24 border-t transition-colors ${
+            isDarkMode 
+              ? 'bg-[#0a0a0c] text-white border-neutral-800' 
+              : 'bg-neutral-50 text-neutral-900 border-neutral-200'
+          } shadow-none rounded-none overflow-hidden scroll-mt-2`}
         >
-          <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-12 min-h-screen flex flex-col items-center justify-center text-center rounded-none shadow-none">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-[10px] font-sans text-orange-400 mb-5 uppercase tracking-widest">
+          <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 flex flex-col items-center justify-center text-center rounded-none shadow-none">
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-sans mb-5 uppercase tracking-widest ${
+              isDarkMode
+                ? 'bg-neutral-900 border border-neutral-800 text-orange-400'
+                : 'bg-white border border-neutral-200 text-orange-600'
+            }`}>
               <span>✦ ALL 5 SERVICES EXPLORED</span>
             </div>
-            <h3 className="text-2xl sm:text-4xl lg:text-5xl font-light uppercase tracking-tight text-white max-w-2xl leading-tight">
+            <h3 className={`text-2xl sm:text-4xl lg:text-5xl font-light uppercase tracking-tight max-w-2xl leading-tight ${
+              isDarkMode ? 'text-white' : 'text-neutral-900'
+            }`}>
               Ready to bring your vision to life?
             </h3>
-            <p className="text-neutral-400 text-xs sm:text-sm max-w-lg mt-3 leading-relaxed uppercase tracking-wider font-normal">
+            <p className={`text-xs sm:text-sm max-w-lg mt-3 leading-relaxed uppercase tracking-wider font-normal ${
+              isDarkMode ? 'text-neutral-400' : 'text-neutral-600'
+            }`}>
               Let's collaborate on your brand identity, product design systems, modern web architecture, or digital mobile experiences.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <button 
                 type="button"
                 onClick={handleContact} 
-                className="px-7 py-3 rounded-full bg-white text-black font-normal text-xs sm:text-sm uppercase tracking-wider hover:bg-neutral-200 transition-all cursor-pointer shadow-lg active:scale-95"
+                className={`px-7 py-3 rounded-full font-normal text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer shadow-lg active:scale-95 ${
+                  isDarkMode
+                    ? 'bg-white text-black hover:bg-neutral-200'
+                    : 'bg-neutral-900 text-white hover:bg-neutral-800'
+                }`}
               >
                 Start a Project &rarr;
               </button>
               <button 
                 type="button"
                 onClick={() => scrollToService('01')} 
-                className="px-6 py-3 rounded-full bg-neutral-900 text-neutral-300 border border-neutral-700 font-normal text-xs sm:text-sm uppercase tracking-wider hover:text-white hover:border-neutral-500 transition-all cursor-pointer"
+                className={`px-6 py-3 rounded-full font-normal text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer border ${
+                  isDarkMode
+                    ? 'bg-neutral-900 text-neutral-300 border-neutral-700 hover:text-white hover:border-neutral-500'
+                    : 'bg-white text-neutral-700 border-neutral-300 hover:text-neutral-950 hover:border-neutral-400'
+                }`}
               >
                 Back to First Card &uarr;
               </button>
@@ -487,6 +556,35 @@ export const MyServicesPage: React.FC<MyServicesPageProps> = ({
           </div>
         </section>
       </main>
+
+      {/* Subpage Footer */}
+      <Footer
+        onScrollToTop={() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigate={(section) => {
+          onBack();
+          setTimeout(() => {
+            const el = document.getElementById(section);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }, 150);
+        }}
+        onOpenMyWork={() => {
+          onBack();
+          window.dispatchEvent(new CustomEvent('app-navigate', { detail: { target: 'my-work' } }));
+        }}
+        onOpenMyServices={() => {
+          scrollToService('01');
+        }}
+        onOpenAboutMe={() => {
+          onBack();
+          window.dispatchEvent(new CustomEvent('app-navigate', { detail: { target: 'about-me' } }));
+        }}
+        onOpenContact={handleContact}
+        variant={isDarkMode ? 'dark' : 'light'}
+        theme={isDarkMode ? 'dark' : 'light'}
+        bgClassName={isDarkMode ? 'bg-[#0a0a0c]' : 'bg-white'}
+      />
     </div>
   );
 };

@@ -451,6 +451,8 @@ export default function App() {
             onOpenMyServices={() => openMyServices()}
             onOpenAboutMe={openAboutMe}
             onOpenContact={openContact}
+            variant={isDarkMode ? 'dark' : 'light'}
+            theme={isDarkMode ? 'dark' : 'light'}
             bgClassName={isDarkMode ? 'bg-[#050505]' : 'bg-white'}
           />
 

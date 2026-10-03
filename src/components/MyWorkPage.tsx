@@ -6,6 +6,7 @@ import { Project } from '../types';
 import { PROJECTS } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
 import { UniversalHeader } from './UniversalHeader';
+import { Footer } from './Footer';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
 
 interface MyWorkPageProps {
@@ -171,12 +172,62 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pt-4">
             
             {/* Left: Giant Display Heading */}
-            <div className="space-y-3">
-              <h1 className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.9] select-none ${
-                isDarkMode ? 'text-white' : 'text-[#050505]'
-              }`}>
-                My Works
-              </h1>
+            <div className="space-y-3 pb-1">
+              <motion.h1
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.35 }}
+                variants={{
+                  hidden: {},
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.032,
+                      delayChildren: 0.04,
+                    },
+                  },
+                }}
+                className={`font-sans text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-normal tracking-[-0.04em] leading-[0.95] select-none ${
+                  isDarkMode ? 'text-white' : 'text-[#050505]'
+                }`}
+              >
+                {[
+                  { word: 'My', chars: ['M', 'y'] },
+                  { word: 'Works', chars: ['W', 'o', 'r', 'k', 's'] },
+                ].map((item, wordIdx) => (
+                  <span
+                    key={wordIdx}
+                    className={`inline-block whitespace-nowrap ${wordIdx === 0 ? 'mr-[0.26em]' : ''}`}
+                  >
+                    {item.chars.map((char, charIdx) => (
+                      <span key={charIdx} className="inline-block overflow-hidden pb-2 -mb-2 align-top">
+                        <motion.span
+                          className="inline-block"
+                          variants={{
+                            hidden: {
+                              y: '108%',
+                              opacity: 0,
+                              transition: {
+                                duration: 0.15,
+                              },
+                            },
+                            visible: {
+                              y: ['108%', '-2.8%', '0%'],
+                              opacity: [0, 0.95, 1],
+                              transition: {
+                                duration: 0.82,
+                                times: [0, 0.70, 1],
+                                ease: ['easeOut', 'easeInOut'],
+                              },
+                            },
+                          }}
+                        >
+                          {char}
+                        </motion.span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </motion.h1>
             </div>
 
             {/* Right: Subtitle & Coordinates (matching image exactly) */}
@@ -439,6 +490,47 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
         </section>
 
       </main>
+
+      {/* Subpage Footer */}
+      <Footer
+        onScrollToTop={() => {
+          if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onNavigate={(section) => {
+          onBack();
+          setTimeout(() => {
+            const el = document.getElementById(section);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }, 150);
+        }}
+        onOpenMyWork={() => {
+          if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onOpenMyServices={() => {
+          onBack();
+          window.dispatchEvent(new CustomEvent('app-navigate', { detail: { target: 'my-services' } }));
+        }}
+        onOpenAboutMe={() => {
+          onBack();
+          window.dispatchEvent(new CustomEvent('app-navigate', { detail: { target: 'about-me' } }));
+        }}
+        onOpenContact={onContactClick || (() => {
+          onBack();
+          const contactEl = document.getElementById('contact');
+          if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth' });
+        })}
+        variant={isDarkMode ? 'dark' : 'light'}
+        theme={isDarkMode ? 'dark' : 'light'}
+        bgClassName={isDarkMode ? 'bg-[#0a0a0c]' : 'bg-white'}
+      />
 
       {/* Case Study Modal (when any project card is clicked) */}
       {selectedCaseStudyProject && (

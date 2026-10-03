@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowUpRight, 
   Send, 
@@ -24,6 +24,7 @@ interface FooterProps {
   className?: string;
   bgClassName?: string;
   variant?: 'dark' | 'light';
+  theme?: 'dark' | 'light';
 }
 
 export const Footer: React.FC<FooterProps> = ({ 
@@ -34,12 +35,35 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenAboutMe,
   onOpenContact,
   className = '',
-  bgClassName = 'bg-white',
-  variant = 'dark',
+  bgClassName,
+  variant,
+  theme,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSent, setNewsletterSent] = useState(false);
-  const isLight = variant === 'light';
+
+  // Dynamic system dark mode detection from document class
+  const [isSystemDark, setIsSystemDark] = useState<boolean>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('dark');
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const checkDark = () => {
+      setIsSystemDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDark();
+    const observer = new MutationObserver(checkDark);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  // Use explicit theme/variant if provided, otherwise dynamically follow system dark mode
+  const resolvedMode = theme || variant || (isSystemDark ? 'dark' : 'light');
+  const isLight = resolvedMode === 'light';
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,18 +97,20 @@ export const Footer: React.FC<FooterProps> = ({
     { label: 'Contact', target: 'contact' },
   ];
 
+  const defaultBg = isLight ? 'bg-white' : 'bg-[#0a0a0c]';
+
   return (
-    <footer id="main-footer" className={`w-full ${bgClassName} ${className}`}>
+    <footer id="main-footer" className={`w-full ${bgClassName || defaultBg} ${className}`}>
       <div 
         className={`w-full rounded-t-[20px] sm:rounded-t-[28px] lg:rounded-t-[32px] pt-14 sm:pt-20 pb-10 px-6 sm:px-10 lg:px-16 relative overflow-hidden transition-colors duration-300 ${
           isLight
-            ? 'bg-white text-neutral-800 border-t border-neutral-200/90 shadow-[0_-12px_40px_rgba(0,0,0,0.04)]'
-            : 'bg-[#18191d] text-neutral-300 border-t border-neutral-800 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]'
+            ? 'bg-white text-neutral-800 border-t border-neutral-200/90'
+            : 'bg-[#18191d] text-neutral-300 border-t border-neutral-800'
         }`}
       >
         {/* Background ambient lighting */}
-        <div className="absolute top-0 right-1/4 w-96 h-64 bg-orange-500/5 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-[#ff4500]/5 rounded-full blur-[160px] pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-96 h-64 bg-neutral-500/5 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute bottom-0 left-10 w-80 h-80 bg-neutral-500/5 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto space-y-12 sm:space-y-14 relative z-10">
           
@@ -102,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({
               id="footer-hire-me-btn"
               onClick={handleHireMe}
               type="button"
-              className="group px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-[#ff4500] hover:bg-[#ff5722] text-white font-bold text-base sm:text-lg tracking-wide shadow-lg shadow-orange-500/25 transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95 shrink-0"
+              className="group px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-[#ff4500] hover:bg-[#ff5722] text-white font-bold text-base sm:text-lg tracking-wide transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95 shrink-0"
             >
               <span>Hire me</span>
               <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -116,7 +142,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="lg:col-span-4 space-y-5">
               {/* Brand Logo & Name */}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#ff4500] flex items-center justify-center text-white font-serif font-black text-xl shadow-md">
+                <div className="w-10 h-10 rounded-full bg-[#ff4500] flex items-center justify-center text-white font-serif font-black text-xl">
                   H
                 </div>
                 <span className={`font-serif font-bold text-2xl sm:text-3xl tracking-tight ${
@@ -152,7 +178,7 @@ export const Footer: React.FC<FooterProps> = ({
                     key={idx}
                     href={item.href}
                     aria-label={item.label}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-xs active:scale-95 ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95 ${
                       isLight
                         ? 'bg-neutral-100 hover:bg-[#ff4500] border border-neutral-200 hover:border-[#ff4500] text-neutral-700 hover:text-white'
                         : 'bg-[#24252a] hover:bg-[#ff4500] border border-neutral-700/60 hover:border-[#ff4500] text-neutral-300 hover:text-white'
@@ -243,8 +269,8 @@ export const Footer: React.FC<FooterProps> = ({
               
               {/* Newsletter Input Box as in Reference */}
               <form onSubmit={handleNewsletterSubmit} className="relative pt-1">
-                <div className={`relative flex items-center w-full rounded-full p-1 pl-4 shadow-md transition-all focus-within:ring-2 focus-within:ring-orange-500 ${
-                  isLight ? 'bg-neutral-50 border border-neutral-300' : 'bg-white'
+                <div className={`relative flex items-center w-full rounded-full p-1 pl-4 transition-all focus-within:ring-2 focus-within:ring-orange-500 ${
+                  isLight ? 'bg-neutral-50 border border-neutral-300' : 'bg-[#24252a] border border-neutral-700/60'
                 }`}>
                   <input
                     type="email"
@@ -252,7 +278,9 @@ export const Footer: React.FC<FooterProps> = ({
                     placeholder="Email address"
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
-                    className="w-full bg-transparent text-neutral-900 placeholder-neutral-400 text-xs sm:text-sm font-normal focus:outline-none pr-2"
+                    className={`w-full bg-transparent placeholder-neutral-400 text-xs sm:text-sm font-normal focus:outline-none pr-2 ${
+                      isLight ? 'text-neutral-900' : 'text-white'
+                    }`}
                   />
                   <button
                     type="submit"
