@@ -19,18 +19,19 @@ import { MyServicesPage } from './components/MyServicesPage';
 import { MyWorkPage } from './components/MyWorkPage';
 import { AboutMePage } from './components/AboutMePage';
 import { ContactUsPage } from './components/ContactUsPage';
+import { ResumePage } from './components/ResumePage';
 import { Project } from './types';
 import { PROJECTS } from './data/portfolioData';
 import { useInertialScroll } from './hooks/useInertialScroll';
 
 export default function App() {
-  // Global smooth inertial momentum scrolling engine (slower and more gentle)
+  // Global smooth inertial momentum scrolling engine across all pages & cards
   const { scrollTo } = useInertialScroll({
     enabled: true,
-    friction: 0.912, // gentle deceleration
-    wheelMultiplier: 0.85,
-    maxVelocity: 26,
-    impulseFactor: 0.09,
+    friction: 0.925, // silky, luxurious deceleration
+    wheelMultiplier: 0.90,
+    maxVelocity: 34,
+    impulseFactor: 0.11,
   });
 
   const [activeSection, setActiveSection] = useState<string>('hero');
@@ -71,6 +72,14 @@ export default function App() {
   const [isContactOpen, setIsContactOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return window.location.hash.includes('contact-us') || window.location.hash === '#contact-page';
+    }
+    return false;
+  });
+
+  // Resume Page state
+  const [isResumeOpen, setIsResumeOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.location.hash.includes('resume') || window.location.hash === '#resume';
     }
     return false;
   });
@@ -154,15 +163,24 @@ export default function App() {
         setIsContactOpen(false);
       } else if (hash.includes('about-me') || hash === '#about') {
         setIsAboutMeOpen(true);
+        setIsResumeOpen(false);
         setIsMyWorkOpen(false);
         setIsMyServicesOpen(false);
         setIsContactOpen(false);
       } else if (hash.includes('contact-us') || hash === '#contact-page') {
         setIsContactOpen(true);
+        setIsResumeOpen(false);
         setIsMyWorkOpen(false);
         setIsMyServicesOpen(false);
         setIsAboutMeOpen(false);
+      } else if (hash.includes('resume')) {
+        setIsResumeOpen(true);
+        setIsMyWorkOpen(false);
+        setIsMyServicesOpen(false);
+        setIsAboutMeOpen(false);
+        setIsContactOpen(false);
       } else {
+        setIsResumeOpen(false);
         setIsMyServicesOpen(false);
         setIsMyWorkOpen(false);
         setIsAboutMeOpen(false);
@@ -183,6 +201,7 @@ export default function App() {
         closeMyServices();
         closeAboutMe();
         closeContact();
+        closeResume();
         window.history.replaceState(null, '', ' ');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (target === 'section' && projectId) {
@@ -191,6 +210,7 @@ export default function App() {
         closeMyServices();
         closeAboutMe();
         closeContact();
+        closeResume();
         window.history.replaceState(null, '', ' ');
         setTimeout(() => {
           scrollToSection(projectId);
@@ -207,11 +227,15 @@ export default function App() {
       } else if (target === 'contact' || target === 'contact-us') {
         setSelectedProject(null);
         openContact();
+      } else if (target === 'resume') {
+        setSelectedProject(null);
+        openResume();
       } else if (target === 'project' && projectId) {
         setIsMyWorkOpen(false);
         setIsMyServicesOpen(false);
         setIsAboutMeOpen(false);
         setIsContactOpen(false);
+        setIsResumeOpen(false);
         const targetProj = PROJECTS.find(
           (p) =>
             p.id === projectId ||
@@ -232,6 +256,7 @@ export default function App() {
     setIsMyWorkOpen(false);
     setIsAboutMeOpen(false);
     setIsContactOpen(false);
+    setIsResumeOpen(false);
     setIsMyServicesOpen(true);
     window.location.hash = 'my-services' + (serviceId ? `-${serviceId}` : '');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -249,6 +274,7 @@ export default function App() {
     setIsMyServicesOpen(false);
     setIsAboutMeOpen(false);
     setIsContactOpen(false);
+    setIsResumeOpen(false);
     setIsMyWorkOpen(true);
     window.location.hash = 'my-work' + (projectId ? `-${projectId}` : '');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -266,6 +292,7 @@ export default function App() {
     setIsMyServicesOpen(false);
     setIsMyWorkOpen(false);
     setIsContactOpen(false);
+    setIsResumeOpen(false);
     setIsAboutMeOpen(true);
     window.location.hash = 'about-me';
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -282,6 +309,7 @@ export default function App() {
     setIsMyServicesOpen(false);
     setIsMyWorkOpen(false);
     setIsAboutMeOpen(false);
+    setIsResumeOpen(false);
     setIsContactOpen(true);
     window.location.hash = 'contact-us';
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -290,6 +318,23 @@ export default function App() {
   const closeContact = () => {
     setIsContactOpen(false);
     if (window.location.hash.includes('contact-us') || window.location.hash === '#contact-page') {
+      window.history.replaceState(null, '', ' ');
+    }
+  };
+
+  const openResume = () => {
+    setIsMyServicesOpen(false);
+    setIsMyWorkOpen(false);
+    setIsAboutMeOpen(false);
+    setIsContactOpen(false);
+    setIsResumeOpen(true);
+    window.location.hash = 'resume';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const closeResume = () => {
+    setIsResumeOpen(false);
+    if (window.location.hash.includes('resume')) {
       window.history.replaceState(null, '', ' ');
     }
   };
@@ -399,6 +444,23 @@ export default function App() {
           }}
           isDarkMode={isDarkMode}
         />
+      ) : isResumeOpen ? (
+        <ResumePage
+          onBack={closeResume}
+          onOpenWork={() => {
+            closeResume();
+            openMyWork();
+          }}
+          onOpenServices={() => {
+            closeResume();
+            openMyServices();
+          }}
+          onContactClick={() => {
+            closeResume();
+            openContact();
+          }}
+          isDarkMode={isDarkMode}
+        />
       ) : (
         <div className="min-h-screen bg-white dark:bg-[#050505] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans selection:bg-orange-600 selection:text-white transition-colors duration-300">
           {/* Top Floating Glass Header Navigation */}
@@ -409,6 +471,7 @@ export default function App() {
             onOpenMyServices={() => openMyServices()}
             onOpenAboutMe={openAboutMe}
             onOpenContact={openContact}
+            onOpenResume={openResume}
           />
 
           {/* Main Sequential Content Sections */}

@@ -9,7 +9,7 @@ import {
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
 import { STATS, EXPERIENCES } from '../data/portfolioData';
-import shabibPortrait from '../assets/images/shabib_portrait_1787952434381.jpg';
+import heroCutout from '../assets/images/habib_male_cutout_transparent.png';
 
 interface AboutMePageProps {
   onBack: () => void;
@@ -166,20 +166,96 @@ export const AboutMePage: React.FC<AboutMePageProps> = ({
             </div>
 
             {/* Right: Subtitle & Location Flank */}
-            <div className={`space-y-1.5 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
-              isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
-            }`}>
-              <div className="flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-neutral-400 dark:text-neutral-500 pb-1">
-                <MapPin className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300" />
-                <span>Kathmandu, Nepal · Global Remote</span>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.35 }}
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.09,
+                    delayChildren: 0.12,
+                  },
+                },
+              }}
+              className={`space-y-1.5 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
+                isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
+              }`}
+            >
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.div
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-neutral-400 dark:text-neutral-500 pb-0.5"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300" />
+                  <span>Kathmandu, Nepal · Global Remote</span>
+                </motion.div>
               </div>
-              <p className="leading-snug">
-                Where ideas turn into identities,
-              </p>
-              <p className="leading-snug text-neutral-500 dark:text-neutral-400">
-                crafting digital experiences that resonate.
-              </p>
-            </div>
+
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug"
+                >
+                  Where ideas turn into identities,
+                </motion.p>
+              </div>
+
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug text-neutral-500 dark:text-neutral-400"
+                >
+                  crafting digital experiences that resonate.
+                </motion.p>
+              </div>
+            </motion.div>
 
           </div>
         </section>
@@ -191,29 +267,29 @@ export const AboutMePage: React.FC<AboutMePageProps> = ({
         <section id="about-biography" className="pb-14 sm:pb-18 border-b border-neutral-200 dark:border-neutral-800">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             
-            {/* Left: Authentic Studio Portrait (Zero Tacky Badges or Glow) */}
+            {/* Left: Authentic Studio Portrait using Hero Cutout Image */}
             <div className="lg:col-span-5 flex justify-center lg:justify-start">
-              <div className="relative w-full max-w-[380px] aspect-[4/5] rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900">
+              <div className="relative w-full max-w-[380px] aspect-[4/5] rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-[#f4f4f5] dark:bg-[#141518] flex items-end justify-center pt-4">
                 <img
-                  src={shabibPortrait}
+                  src={heroCutout}
                   alt="Habib - Product Designer & Frontend Engineer"
-                  className="w-full h-full object-cover object-center grayscale hover:grayscale-0 transition-all duration-700 ease-out"
+                  className="w-full h-full object-contain object-bottom select-none transition-transform duration-500 hover:scale-[1.02] filter contrast-[1.02]"
                 />
               </div>
             </div>
 
             {/* Right: Editorial Narrative Story */}
-            <div className="lg:col-span-7 space-y-6 pt-1 lg:pt-2">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5 pt-1 lg:pt-2">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 dark:text-neutral-400 block font-medium">
                 Designer &amp; Software Engineer
               </span>
 
-              <h2 className="font-sans font-normal text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-[1.2] text-neutral-900 dark:text-white">
-                Crafting timeless digital identities and high-performance product experiences.
+              <h2 className="font-sans font-normal text-xl sm:text-2xl lg:text-[28px] tracking-tight leading-[1.3] text-neutral-900 dark:text-white">
+                Crafting clean brand identities &amp; digital experiences.
               </h2>
 
-              <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 font-normal leading-relaxed">
-                We partner with ambitious founders and teams to translate complex visions into clean, authoritative digital interfaces—grounded in typographic balance, conversion clarity, and engineering precision.
+              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal leading-relaxed max-w-xl">
+                Partnering with founders to build intuitive products and visual systems with clarity, mathematical balance, and engineering precision.
               </p>
 
               {/* Quiet Numeric Metrics */}
@@ -344,12 +420,12 @@ export const AboutMePage: React.FC<AboutMePageProps> = ({
                       <span className="text-xs font-mono text-neutral-400 dark:text-neutral-500 tracking-wider hidden sm:inline-block">
                         {exp.period}
                       </span>
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all duration-300 ${
-                        isExpanded
-                          ? 'border-neutral-900 dark:border-white bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rotate-180'
-                          : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 group-hover:border-neutral-400 dark:group-hover:border-neutral-600'
-                      }`}>
-                        <ChevronDown className="w-3.5 h-3.5" />
+                      <div className="w-6 h-6 flex items-center justify-center">
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${
+                          isExpanded
+                            ? 'rotate-180 text-neutral-900 dark:text-white'
+                            : 'text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-neutral-300'
+                        }`} />
                       </div>
                     </div>
                   </button>

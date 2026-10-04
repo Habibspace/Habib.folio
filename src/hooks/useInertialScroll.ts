@@ -4,8 +4,8 @@ export interface InertialScrollOptions {
   enabled?: boolean;
   /**
    * Friction damping factor per 60fps frame (between 0.88 and 0.95).
-   * 0.912 provides a gentle, slower momentum glide that continues naturally
-   * without rushing or overshooting.
+   * 0.925 provides a silky, luxurious momentum glide that continues naturally
+   * across all pages without rushing or abruptly stopping.
    */
   friction?: number;
   /** Multiplier for mouse wheel notches */
@@ -20,9 +20,12 @@ export interface ScrollToTargetOptions {
   offset?: number;
   duration?: number;
   immediate?: boolean;
+  container?: HTMLElement | Window;
 }
 
-// Global physics engine state to ensure a single coordinated RAF loop
+type ScrollTarget = HTMLElement | Window;
+
+// Global physics engine state coordinating silky inertial momentum scrolling across all pages
 class InertialScrollEngine {
   private currentY = 0;
   private velocity = 0;
@@ -32,12 +35,13 @@ class InertialScrollEngine {
   private isRunning = false;
   private isProgrammatic = false;
   private subscribers = 0;
+  private activeTarget: ScrollTarget = typeof window !== 'undefined' ? window : ({} as Window);
 
-  // Configuration tuned for a slower, calmer, controlled glide
-  private friction = 0.912;
-  private wheelMultiplier = 0.85;
-  private maxVelocity = 26;
-  private impulseFactor = 0.09;
+  // Configuration tuned for a calm, luxurious, silky momentum glide
+  private friction = 0.925;
+  private wheelMultiplier = 0.90;
+  private maxVelocity = 34;
+  private impulseFactor = 0.11;
 
   public init(options: InertialScrollOptions = {}) {
     if (options.friction !== undefined) this.friction = options.friction;
@@ -47,7 +51,8 @@ class InertialScrollEngine {
 
     this.subscribers++;
     if (this.subscribers === 1 && typeof window !== 'undefined') {
-      this.currentY = window.scrollY;
+      this.activeTarget = window;
+      this.currentY = this.getScrollTop(window);
       this.attachListeners();
     }
   }
@@ -61,21 +66,25 @@ class InertialScrollEngine {
   }
 
   private attachListeners() {
-    // Disable native CSS smooth scroll so RAF sub-pixel updates don't fight browser animation
+    if (typeof window === 'undefined') return;
+
+    // Prevent native CSS smooth scrolling from fighting RAF sub-pixel momentum
     document.documentElement.style.scrollBehavior = 'auto';
     document.body.style.scrollBehavior = 'auto';
 
     window.addEventListener('wheel', this.handleWheel, { passive: false, capture: true });
-    window.addEventListener('keydown', this.handleKeyDown);
-    window.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
-    window.addEventListener('scroll', this.handleScroll, { passive: true });
+    window.addEventListener('keydown', this.handleKeyDown, { capture: true });
+    window.addEventListener('pointerdown', this.handlePointerDown, { passive: true, capture: true });
+    window.addEventListener('scroll', this.handleScroll, { passive: true, capture: true });
   }
 
   private detachListeners() {
+    if (typeof window === 'undefined') return;
+
     window.removeEventListener('wheel', this.handleWheel, { capture: true });
-    window.removeEventListener('keydown', this.handleKeyDown);
-    window.removeEventListener('pointerdown', this.handlePointerDown);
-    window.removeEventListener('scroll', this.handleScroll);
+    window.removeEventListener('keydown', this.handleKeyDown, { capture: true });
+    window.removeEventListener('pointerdown', this.handlePointerDown, { capture: true });
+    window.removeEventListener('scroll', this.handleScroll, { capture: true });
   }
 
   private stop() {
@@ -88,6 +97,74 @@ class InertialScrollEngine {
     this.isProgrammatic = false;
   }
 
+  /**
+   * Resolves the active scroll container across the entire website:
+   * - Services Page: #my-services-page-container (driving the 5 sticky stacking cards)
+   * - Works Page: #my-work-page-container
+   * - About Us Page: #about-me-page-container
+   * - Contact Us Page: #contact-us-page-container
+   * - Any modal or case study dialog
+   * - Default: window (home page)
+   */
+  private getActiveScrollTarget(eventTarget: HTMLElement | null): ScrollTarget {
+    if (!eventTarget || typeof window === 'undefined') return window;
+
+    // 1. Check if event is within any open full-screen subpage container
+    const subpageContainer = eventTarget.closest<HTMLElement>(
+      '#my-services-page-container, #my-work-page-container, #about-me-page-container, #contact-us-page-container, #resume-page-container, [data-inertial-scroll]'
+    );
+    if (subpageContainer) {
+      return subpageContainer;
+    }
+
+    // 2. Check if event is within a modal or case study dialog
+    const modalContainer = eventTarget.closest<HTMLElement>(
+      '[role="dialog"], [id*="modal"], [id*="case-study"]'
+    );
+    if (modalContainer) {
+      // Find the scrollable inner container if the modal itself isn't scrollable
+      if (modalContainer.scrollHeight > modalContainer.clientHeight) {
+        return modalContainer;
+      }
+      const scrollableChild = modalContainer.querySelector<HTMLElement>(
+        '[class*="overflow-y-auto"], [class*="overflow-auto"]'
+      );
+      if (scrollableChild && scrollableChild.scrollHeight > scrollableChild.clientHeight) {
+        return scrollableChild;
+      }
+    }
+
+    // 3. Fallback to window for the main portfolio home page
+    return window;
+  }
+
+  private getScrollTop(target: ScrollTarget): number {
+    if (typeof window === 'undefined') return 0;
+    if (target === window) {
+      return window.scrollY || document.documentElement.scrollTop || 0;
+    }
+    return (target as HTMLElement).scrollTop || 0;
+  }
+
+  private setScrollTop(target: ScrollTarget, top: number) {
+    if (typeof window === 'undefined') return;
+    if (target === window) {
+      window.scrollTo({ top, behavior: 'instant' });
+      document.documentElement.scrollTop = top;
+    } else {
+      (target as HTMLElement).scrollTop = top;
+    }
+  }
+
+  private getMaxScroll(target: ScrollTarget): number {
+    if (typeof window === 'undefined') return 0;
+    if (target === window) {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    const el = target as HTMLElement;
+    return Math.max(0, el.scrollHeight - el.clientHeight);
+  }
+
   private handlePointerDown = () => {
     // Halting coasting instantly on user click/touch gives 100% click precision
     if (this.isRunning && !this.isProgrammatic) {
@@ -97,14 +174,19 @@ class InertialScrollEngine {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
       }
-      this.currentY = window.scrollY;
+      this.currentY = this.getScrollTop(this.activeTarget);
     }
   };
 
-  private handleScroll = () => {
+  private handleScroll = (e: Event) => {
     // Keep internal tracker in sync if user dragged the native scrollbar
     if (!this.isRunning && !this.isProgrammatic) {
-      this.currentY = window.scrollY;
+      const scrollTarget = (e.target === document || e.target === window) 
+        ? window 
+        : (e.target as HTMLElement);
+      if (scrollTarget === this.activeTarget) {
+        this.currentY = this.getScrollTop(scrollTarget);
+      }
     }
   };
 
@@ -112,18 +194,36 @@ class InertialScrollEngine {
     // Allow standard browser zoom with Ctrl/Cmd
     if (e.ctrlKey || e.metaKey) return;
 
-    // Do not interfere if body scroll is locked or if interacting with native nested scrollables/modals
-    if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
+    // Do not interfere if user is scrolling inside an input or form field
+    const rawTarget = e.target as HTMLElement | null;
+    const tag = rawTarget?.tagName?.toLowerCase();
+    if (tag === 'textarea' || tag === 'select') {
       return;
     }
 
-    const target = e.target as HTMLElement | null;
+    // Do not hijack scroll inside case study modals, project dialogs, or showcase artboards
+    // allowing native 60fps/120fps hardware-accelerated scrolling so all sections scroll freely
     if (
-      target?.closest(
-        'textarea, select, [data-no-inertial-scroll], [role="dialog"], [id*="modal"], [id*="case-study"], [class*="overflow-y-auto"], [class*="overflow-auto"]'
+      rawTarget?.closest(
+        '[data-no-inertial-scroll], [role="dialog"], [id*="modal"], [id*="case-study"], #brand-identity-showcase-modal'
       )
     ) {
       return;
+    }
+
+    const target = this.getActiveScrollTarget(rawTarget);
+    const maxScroll = this.getMaxScroll(target);
+
+    // If target has no scrollable content, allow normal propagation
+    if (maxScroll <= 1) {
+      return;
+    }
+
+    // Switch active target seamlessly if user moved mouse to another scrollable container
+    if (this.activeTarget !== target) {
+      this.activeTarget = target;
+      this.currentY = this.getScrollTop(target);
+      this.velocity = 0;
     }
 
     e.preventDefault();
@@ -145,20 +245,22 @@ class InertialScrollEngine {
       this.velocity = 0;
     }
 
-    // Distinguish between discrete mouse wheel clicks (typical ~100px increments)
+    // Distinguish between discrete mouse wheel clicks (stepped increments)
     // and trackpad gestures (continuous fractional streams)
-    const isDiscreteWheel = Math.abs(deltaY) >= 40 || Number.isInteger(deltaY);
+    const isDiscreteWheel =
+      Math.abs(e.deltaY) >= 35 &&
+      (Number.isInteger(e.deltaY) || Math.abs(e.deltaY) % 1 === 0 || Math.abs(e.deltaY) >= 100);
 
     if (isDiscreteWheel) {
       // Discrete wheel notch: calm, measured impulse for a slower, graceful glide
       const impulse = deltaY * this.impulseFactor;
       this.velocity += impulse;
     } else {
-      // Trackpad gesture: calm, responsive tracking without rushing
-      const dt = Math.max(now - this.lastWheelTime, 8);
+      // Trackpad gesture: calm, responsive tracking with gentle momentum feathering
+      const dt = Math.max(timeSinceLastWheel, 8);
       const instantVelocity = (deltaY / dt) * 16.667;
-      this.velocity = this.velocity * 0.3 + instantVelocity * 0.25;
-      this.currentY += deltaY * 0.85;
+      this.velocity = this.velocity * 0.35 + instantVelocity * 0.22;
+      this.currentY += deltaY * 0.9;
     }
 
     // Cap velocity to prevent runaway speeds while preserving airy, fluid glide
@@ -177,24 +279,36 @@ class InertialScrollEngine {
     if (
       activeTag === 'input' ||
       activeTag === 'textarea' ||
-      document.activeElement?.getAttribute('contenteditable')
+      document.activeElement?.getAttribute('contenteditable') ||
+      document.activeElement?.closest(
+        '[data-no-inertial-scroll], [role="dialog"], [id*="modal"], [id*="case-study"], #brand-identity-showcase-modal'
+      )
     ) {
       return;
     }
 
+    const target = this.getActiveScrollTarget(document.activeElement as HTMLElement | null);
+    const maxScroll = this.getMaxScroll(target);
+    if (maxScroll <= 1) return;
+
+    if (this.activeTarget !== target) {
+      this.activeTarget = target;
+      this.currentY = this.getScrollTop(target);
+      this.velocity = 0;
+    }
+
     let keyImpulse = 0;
-    if (e.key === 'ArrowDown') keyImpulse = 11;
-    else if (e.key === 'ArrowUp') keyImpulse = -11;
-    else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) keyImpulse = 24;
-    else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) keyImpulse = -24;
+    if (e.key === 'ArrowDown') keyImpulse = 12;
+    else if (e.key === 'ArrowUp') keyImpulse = -12;
+    else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) keyImpulse = 26;
+    else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) keyImpulse = -26;
     else if (e.key === 'Home') {
       e.preventDefault();
-      this.scrollTo(0, { duration: 650 });
+      this.scrollTo(0, { duration: 650, container: target });
       return;
     } else if (e.key === 'End') {
       e.preventDefault();
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      this.scrollTo(maxScroll, { duration: 650 });
+      this.scrollTo(maxScroll, { duration: 650, container: target });
       return;
     }
 
@@ -228,7 +342,8 @@ class InertialScrollEngine {
     const dt = Math.min(now - last, 40);
     const dtRatio = dt / 16.667;
 
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const target = this.activeTarget;
+    const maxScroll = this.getMaxScroll(target);
 
     // Exponential friction damping
     const frameFriction = Math.pow(this.friction, dtRatio);
@@ -246,12 +361,12 @@ class InertialScrollEngine {
       this.velocity = 0;
     }
 
-    // Apply directly to window scroll
-    window.scrollTo({ top: this.currentY, behavior: 'instant' });
+    // Apply directly to active scroll container
+    this.setScrollTop(target, this.currentY);
 
-    // Threshold check: when user has released and velocity has settled below 0.1px/frame
+    // Threshold check: when user has released and velocity has settled below 0.08px/frame
     const timeSinceLastWheel = now - this.lastWheelTime;
-    if (timeSinceLastWheel > 50 && Math.abs(this.velocity) < 0.1) {
+    if (timeSinceLastWheel > 50 && Math.abs(this.velocity) < 0.08) {
       this.velocity = 0;
       this.isRunning = false;
       this.rafId = null;
@@ -270,25 +385,37 @@ class InertialScrollEngine {
   ) {
     if (typeof window === 'undefined') return;
 
+    const container = options.container || this.activeTarget || window;
+    const maxScroll = this.getMaxScroll(container);
+
     let targetY = 0;
     if (typeof target === 'number') {
       targetY = target;
     } else if (typeof target === 'string') {
       const el = document.getElementById(target.replace(/^#/, ''));
       if (el) {
-        targetY = el.getBoundingClientRect().top + window.scrollY;
+        if (container === window) {
+          targetY = el.getBoundingClientRect().top + window.scrollY;
+        } else {
+          const containerEl = container as HTMLElement;
+          targetY = el.offsetTop - containerEl.offsetTop;
+        }
       }
     } else if (target instanceof HTMLElement) {
-      targetY = target.getBoundingClientRect().top + window.scrollY;
+      if (container === window) {
+        targetY = target.getBoundingClientRect().top + window.scrollY;
+      } else {
+        const containerEl = container as HTMLElement;
+        targetY = target.offsetTop - containerEl.offsetTop;
+      }
     }
 
     targetY += options.offset ?? 0;
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const clampedY = Math.max(0, Math.min(targetY, maxScroll));
 
     if (options.immediate) {
       this.stop();
-      window.scrollTo({ top: clampedY, behavior: 'instant' });
+      this.setScrollTop(container, clampedY);
       this.currentY = clampedY;
       return;
     }
@@ -296,11 +423,11 @@ class InertialScrollEngine {
     this.stop();
     this.isProgrammatic = true;
 
-    const startY = window.scrollY;
+    const startY = this.getScrollTop(container);
     const distance = clampedY - startY;
 
     if (Math.abs(distance) < 2) {
-      window.scrollTo({ top: clampedY, behavior: 'instant' });
+      this.setScrollTop(container, clampedY);
       this.currentY = clampedY;
       this.isProgrammatic = false;
       return;
@@ -318,13 +445,13 @@ class InertialScrollEngine {
       const eased = easeOutQuint(progress);
       const newY = startY + distance * eased;
 
-      window.scrollTo({ top: newY, behavior: 'instant' });
+      this.setScrollTop(container, newY);
       this.currentY = newY;
 
       if (progress < 1) {
         this.rafId = requestAnimationFrame(step);
       } else {
-        window.scrollTo({ top: clampedY, behavior: 'instant' });
+        this.setScrollTop(container, clampedY);
         this.currentY = clampedY;
         this.rafId = null;
         this.isProgrammatic = false;
@@ -341,17 +468,17 @@ const globalEngine = new InertialScrollEngine();
  * React hook connecting component to the Inertial Momentum Scrolling engine.
  * 
  * Provides smooth, natural inertial gliding:
- * When the user scrolls and releases the mouse wheel or trackpad, the cards do not stop
+ * When the user scrolls and releases the mouse wheel or trackpad, the cards and pages do not stop
  * abruptly at the exact scroll position; they continue gliding with existing momentum
  * and gradually decelerate with physical friction to a stop.
  */
 export function useInertialScroll(options: InertialScrollOptions = {}) {
   const {
     enabled = true,
-    friction = 0.912,
-    wheelMultiplier = 0.85,
-    maxVelocity = 26,
-    impulseFactor = 0.09,
+    friction = 0.925,
+    wheelMultiplier = 0.90,
+    maxVelocity = 34,
+    impulseFactor = 0.11,
   } = options;
 
   useEffect(() => {

@@ -4,7 +4,7 @@ import { ArrowLeft, X } from 'lucide-react';
 
 export interface UniversalHeaderProps {
   onBack: () => void;
-  currentPage?: 'home' | 'my-work' | 'my-services' | 'about' | 'contact' | 'velora' | 'soulmate' | 'furnicom';
+  currentPage?: 'home' | 'my-work' | 'my-services' | 'about' | 'contact' | 'resume' | 'velora' | 'soulmate' | 'furnicom';
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   onNavigatePage?: (target: string, projectId?: string) => void;
   theme?: 'light' | 'dark';
@@ -13,7 +13,7 @@ export interface UniversalHeaderProps {
 interface MenuItem {
   id: string;
   label: string;
-  targetType: 'home' | 'my-work' | 'my-services' | 'about' | 'contact' | 'section';
+  targetType: 'home' | 'my-work' | 'my-services' | 'about' | 'contact' | 'resume' | 'section';
   sectionId?: string;
 }
 
@@ -21,7 +21,7 @@ interface MenuItem {
 const MENU_ITEMS: MenuItem[] = [
   { id: 'home', label: 'HOME', targetType: 'home' },
   { id: 'services', label: 'SERVICES', targetType: 'my-services' },
-  { id: 'resume', label: 'RESUME', targetType: 'section', sectionId: 'experience' },
+  { id: 'resume', label: 'RESUME', targetType: 'resume' },
   { id: 'about', label: 'ABOUT', targetType: 'about' },
   { id: 'works', label: 'WORKS', targetType: 'my-work' },
   { id: 'contact', label: 'CONTACT', targetType: 'contact' },
@@ -154,6 +154,9 @@ export const UniversalHeader: React.FC<UniversalHeaderProps> = ({
     if (item.targetType === 'contact' && currentPage === 'contact') {
       return;
     }
+    if (item.targetType === 'resume' && currentPage === 'resume') {
+      return;
+    }
 
     if (onNavigatePage) {
       if (item.targetType === 'section' && item.sectionId) {
@@ -241,15 +244,21 @@ export const UniversalHeader: React.FC<UniversalHeaderProps> = ({
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="fixed inset-0 h-screen h-[100dvh] w-screen z-[100] bg-[#FF3300] text-white flex flex-col justify-between pb-8 sm:pb-10 overflow-hidden select-none"
+            initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+            transition={{ duration: 1.18, ease: [0.42, 0, 0.2, 1] }}
+            className="fixed inset-0 h-screen h-[100dvh] w-screen z-[100] bg-[#FF3300] text-white flex flex-col justify-between pb-8 sm:pb-10 overflow-hidden select-none will-change-[clip-path]"
             style={{ fontFamily: "'Montserrat', 'Plus Jakarta Sans', sans-serif" }}
           >
-            {/* Top Bar: Brand 'Habib.folio' on Left, Normal Cross on Right - Exact same geometry and alignment as universal-page-header */}
-            <div className="h-16 sm:h-20 px-4 sm:px-8 lg:px-12 flex items-center justify-between w-full shrink-0">
+            {/* Top Bar: Brand 'Habib.folio' on Left (aligned with page names), Normal Cross on Right (exact same position as three lines) */}
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12, transition: { duration: 0.3, delay: 0.18 } }}
+              transition={{ duration: 0.45, delay: 0.35 }}
+              className="h-16 sm:h-20 pl-6 sm:pl-12 lg:pl-16 pr-4 sm:pr-8 lg:pr-12 flex items-center justify-between w-full shrink-0"
+            >
               <span className="font-sans font-medium text-lg sm:text-2xl tracking-tight text-white select-none">
                 Habib.folio
               </span>
@@ -257,13 +266,13 @@ export const UniversalHeader: React.FC<UniversalHeaderProps> = ({
                 id="universal-header-menu-close-btn"
                 type="button"
                 onClick={() => setIsMenuOpen(false)}
-                className="w-10 h-10 p-2 text-white hover:opacity-80 transition-opacity cursor-pointer focus:outline-none flex items-center justify-center active:scale-95"
+                className="w-10 h-10 text-white hover:opacity-80 transition-opacity cursor-pointer focus:outline-none flex items-center justify-center active:scale-95"
                 aria-label="Close menu"
                 title="Close menu"
               >
-                <X className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2] transition-transform duration-200 hover:rotate-90" />
+                <X className="w-8 h-8 sm:w-9 sm:h-9 stroke-[2] transition-transform duration-200 hover:rotate-90" />
               </button>
-            </div>
+            </motion.div>
 
             {/* Main Menu: Bigger Font, Closed Tighter Together */}
             <div className="flex-1 flex flex-col justify-center my-auto w-full max-w-6xl py-2 px-6 sm:px-12 lg:px-16">
@@ -274,23 +283,74 @@ export const UniversalHeader: React.FC<UniversalHeaderProps> = ({
                     (item.id === 'works' && currentPage === 'my-work') ||
                     (item.id === 'services' && currentPage === 'my-services') ||
                     (item.id === 'about' && currentPage === 'about') ||
-                    (item.id === 'contact' && currentPage === 'contact');
+                    (item.id === 'contact' && currentPage === 'contact') ||
+                    (item.id === 'resume' && currentPage === 'resume');
+
+                  const chars = item.label.split('');
 
                   return (
                     <motion.button
                       key={item.id}
                       type="button"
-                      initial={{ opacity: 0, x: -14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, delay: index * 0.02 }}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      variants={{
+                        hidden: { opacity: 0, y: 12 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: {
+                            staggerChildren: 0.024,
+                            delayChildren: 0.38 + index * 0.045,
+                          },
+                        },
+                        exit: {
+                          opacity: 0,
+                          y: -30,
+                          transition: {
+                            duration: 0.38,
+                            delay: 0.12 + (MENU_ITEMS.length - 1 - index) * 0.03,
+                            ease: [0.42, 0, 0.2, 1],
+                          },
+                        },
+                      }}
                       onClick={() => handleMenuClick(item)}
-                      className={`font-sans font-normal text-[clamp(3.75rem,11.6vh,8.25rem)] tracking-[-0.035em] leading-[0.86] uppercase block text-left cursor-pointer transition-colors duration-150 py-0 ${
+                      className={`font-sans font-normal text-[clamp(3.75rem,11.6vh,8.25rem)] tracking-[-0.035em] leading-[0.86] uppercase block text-left cursor-pointer transition-colors duration-200 py-0 ${
                         isCurrent
                           ? 'text-white'
-                          : 'text-[#881800] hover:text-white'
+                          : 'text-[#881800] hover:text-[#d6cfcb]'
                       }`}
                     >
-                      {item.label}
+                      <span className="inline-block whitespace-nowrap">
+                        {chars.map((char, charIdx) => (
+                          <span
+                            key={charIdx}
+                            className="inline-block overflow-hidden pb-1 sm:pb-2 -mb-1 sm:-mb-2 align-top"
+                          >
+                            <motion.span
+                              className="inline-block"
+                              variants={{
+                                hidden: {
+                                  y: '108%',
+                                  opacity: 0,
+                                },
+                                visible: {
+                                  y: ['108%', '-2.8%', '0%'],
+                                  opacity: [0, 0.95, 1],
+                                  transition: {
+                                    duration: 0.75,
+                                    times: [0, 0.70, 1],
+                                    ease: ['easeOut', 'easeInOut'],
+                                  },
+                                },
+                              }}
+                            >
+                              {char}
+                            </motion.span>
+                          </span>
+                        ))}
+                      </span>
                     </motion.button>
                   );
                 })}

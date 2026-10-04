@@ -28,6 +28,7 @@ import {
 // or paste any image URL string into these variables. Clean, direct, and simple!
 // =========================================================================
 import defaultSoulmateBg from '../assets/images/soulmate_wedding_house_1788801817749.jpg';
+import soulmateCoverImg from '../assets/images/soulmate_hero_cover_page.jpg';
 import defaultSoulmateLogo from '../assets/images/soulmate_logo.svg';
 
 interface SoulmateCaseStudyProps {
@@ -126,8 +127,8 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
     };
   }, []);
 
-  // Normal image references (easy to change anytime)
-  const defaultHeroImageUrl = defaultSoulmateBg || 'https://i.pinimg.com/736x/5c/d8/35/5cd835b7fda7f4431f03ca29ad554026.jpg';
+  // Always use the real Soulmate cover image for all users on launch
+  const defaultHeroImageUrl = soulmateCoverImg;
   const activeHeroImage = customHeroImage || defaultHeroImageUrl;
   const logoImage = defaultSoulmateLogo;
   // Optional direct URL for logo variations section (or upload via UI):
@@ -256,49 +257,9 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
          ======================================================================= */}
       <section
         id="soulmate-hero-first-section"
-        onDragEnter={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsHeroDragging(true);
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          e.dataTransfer.dropEffect = 'copy';
-          setIsHeroDragging(true);
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsHeroDragging(false);
-        }}
-        onDrop={handleHeroDrop}
-        className="relative w-full h-screen min-h-[640px] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden select-none z-10 bg-[#090909]"
+        className="relative w-full h-screen min-h-[640px] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden select-none bg-[#090909]"
       >
-        {/* Hidden file input for hero image upload */}
-        <input
-          ref={heroFileInputRef}
-          type="file"
-          id="soulmate-hero-upload-input"
-          accept="image/*,.jpg,.jpeg,.png,.webp,.svg,.avif,.bmp"
-          className="hidden"
-          onClick={(e) => {
-            (e.target as HTMLInputElement).value = '';
-          }}
-          onChange={handleHeroInputChange}
-        />
-
-        {/* Drag Overlay on Hero */}
-        {isHeroDragging && (
-          <div className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center border-4 border-dashed border-[#C9A96E] pointer-events-none transition-all">
-            <Upload className="w-14 h-14 text-[#C9A96E] mb-3 animate-bounce" />
-            <p className="text-base sm:text-lg font-semibold tracking-wider text-[#FDF8F0] bg-[#1A1A1A]/90 px-6 py-3 rounded-full border border-[#C9A96E]/50 shadow-2xl">
-              Drop image here to update Hero background
-            </p>
-          </div>
-        )}
-
-        {/* Full-Screen Hero Background Image with Parallax Movement */}
+        {/* Full-Screen Hero Background Image (Scrolls naturally up with section) */}
         <div
           id="soulmate-hero-background-image"
           style={{
@@ -306,11 +267,8 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
             backgroundPosition: 'center 40%',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
-            transform: `translate3d(0, ${parallaxOffset}px, 0)`,
-            height: '120vh',
-            top: '-10vh',
           }}
-          className="absolute inset-x-0 w-full z-0 pointer-events-none will-change-transform"
+          className="absolute inset-0 w-full h-full z-0 pointer-events-none"
           aria-hidden="true"
         />
 
@@ -318,13 +276,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         <div className="relative z-10 w-full h-12" />
 
         {/* Middle Stage: Showing the Logo in the Center */}
-        <div 
-          style={{
-            transform: `translate3d(0, ${contentShift}px, 0)`,
-            opacity: contentFade,
-          }}
-          className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-12 px-4 will-change-transform transition-opacity duration-75"
-        >
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-12 px-4">
           <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
             {/* Normal Logo Image (Centered) */}
             <img
@@ -337,41 +289,21 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           </div>
         </div>
 
-        {/* Bottom Bar: Name in Corner */}
-        <div 
-          style={{
-            transform: `translate3d(0, ${contentShift * 0.7}px, 0)`,
-            opacity: contentFade,
-          }}
-          className="relative z-10 w-full flex items-end justify-between pt-6 will-change-transform transition-opacity duration-75"
-        >
-          {/* Bottom-Left Corner: Showing the Name */}
-          <div>
-            <h1
-              id="soulmate-corner-brand-name"
-              className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] font-normal"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Soulmate
-            </h1>
-            <p className="text-white text-xs sm:text-sm tracking-[0.25em] uppercase mt-1.5 font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-              Wedding House & Luxury Identity
-            </p>
-          </div>
+        {/* Bottom Bar */}
+        <div className="relative z-10 w-full flex items-end justify-between pt-6">
+          {/* Bottom-left corner heading and subheading removed per user request */}
         </div>
       </section>
 
       {/* =======================================================================
           SECTION 2: BRANDING & PACKAGING OVERVIEW
-          - Elevated z-index (z-20) with soft top elevation shadow & subtle overlap
-          - Creates the physical sheet/curtain effect scrolling smoothly over the hero image
           - Background: Pure White (#FFFFFF) in default mode, Deep Charcoal (#1A1A1A) in dark mode
           - Primary Font: Modern Serif (Playfair Display)
           - Secondary Font: Clean Sans-Serif (Montserrat / Poppins)
          ======================================================================= */}
       <section
         id="soulmate-overview-section"
-        className={`relative z-20 w-full transition-colors duration-300 rounded-t-[32px] sm:rounded-t-[44px] -mt-8 sm:-mt-12 shadow-[0_-25px_60px_rgba(0,0,0,0.20)] ${
+        className={`relative z-20 w-full transition-colors duration-300 rounded-t-[32px] sm:rounded-t-[44px] ${
           isDarkMode ? 'bg-[#141414] text-[#FDF8F0]' : 'bg-white text-[#1A1A1A]'
         }`}
       >

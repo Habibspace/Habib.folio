@@ -209,6 +209,7 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
     <div
       ref={scrollContainerRef}
       id="anti-case-study-modal"
+      data-no-inertial-scroll="true"
       className={`fixed inset-0 z-50 overflow-y-auto overflow-x-hidden font-sans transition-colors duration-300 ${
         isDarkMode ? 'bg-[#0E1312] text-[#E7EBE9]' : 'bg-[#FFFFFF] text-[#1A1A1A]'
       }`}

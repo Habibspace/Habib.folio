@@ -111,6 +111,7 @@ export const BrandIdentityShowcase: React.FC<BrandIdentityShowcaseProps> = ({
     <AnimatePresence>
       <motion.div
         id="brand-identity-showcase-modal"
+        data-no-inertial-scroll="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

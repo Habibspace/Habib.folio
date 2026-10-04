@@ -272,28 +272,107 @@ export const MyServicesPage: React.FC<MyServicesPageProps> = ({
             </div>
 
             {/* Right: Subtitle & Coordinates (matching image & My Work) */}
-            <div className={`space-y-2 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
-              isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
-            }`}>
-              <p className="leading-snug">Where ideas turn into identities</p>
-              <p className="leading-snug">we craft experice that resonates</p>
-              
-              <div className="flex items-center gap-4 pt-1 text-xs sm:text-sm font-sans tracking-wide">
-                <span>Lat : 19.075983 Long : 72.877655</span>
-                
-                {/* Downward Arrow Icon Button with Smooth Scroll */}
-                <button
-                  type="button"
-                  onClick={scrollToServicesStart}
-                  aria-label="Scroll to services showcase"
-                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer ${
-                    isDarkMode ? 'bg-neutral-800 text-neutral-200 hover:bg-neutral-700' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'
-                  }`}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.35 }}
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.09,
+                    delayChildren: 0.12,
+                  },
+                },
+              }}
+              className={`space-y-2 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
+                isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
+              }`}
+            >
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug"
                 >
-                  <ArrowDown className="w-4 h-4 stroke-[2.2]" />
-                </button>
+                  Where ideas turn into identities
+                </motion.p>
               </div>
-            </div>
+
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug"
+                >
+                  we craft experice that resonates
+                </motion.p>
+              </div>
+              
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.div
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="flex items-center gap-4 pt-1 text-xs sm:text-sm font-sans tracking-wide"
+                >
+                  <span>Lat : 19.075983 Long : 72.877655</span>
+                  
+                  {/* Downward Arrow Icon Button with Smooth Scroll */}
+                  <button
+                    type="button"
+                    onClick={scrollToServicesStart}
+                    aria-label="Scroll to services showcase"
+                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer ${
+                      isDarkMode ? 'bg-neutral-800 text-neutral-200 hover:bg-neutral-700' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'
+                    }`}
+                  >
+                    <ArrowDown className="w-4 h-4 stroke-[2.2]" />
+                  </button>
+                </motion.div>
+              </div>
+            </motion.div>
           </div>
 
           {/* Bottom Row: Service Category Filter Pills */}

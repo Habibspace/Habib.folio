@@ -111,9 +111,8 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
     };
   }, []);
 
-  // Use only the real decided image. The previously removed Cloudinary image is eliminated completely
-  // so it never appears for a glance on initial load.
-  const activeHeroImage = customHeroImage;
+  const defaultVeloraHeroUrl = 'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png';
+  const activeHeroImage = customHeroImage || defaultVeloraHeroUrl;
   const activeVariationsImage = customImage || null;
 
   const handleHeroFileSelect = (file: File) => {
@@ -230,49 +229,9 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
          ======================================================================= */}
       <section
         id="velora-hero-first-section"
-        onDragEnter={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsHeroDragging(true);
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          e.dataTransfer.dropEffect = 'copy';
-          setIsHeroDragging(true);
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsHeroDragging(false);
-        }}
-        onDrop={handleHeroDrop}
-        className="relative w-full h-screen min-h-[640px] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden select-none z-10 bg-[#090909]"
+        className="relative w-full h-screen min-h-[640px] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden select-none bg-[#090909]"
       >
-        {/* Hidden file input for hero image upload */}
-        <input
-          ref={heroFileInputRef}
-          type="file"
-          id="velora-hero-upload-input"
-          accept="image/*,.jpg,.jpeg,.png,.webp,.svg,.avif,.bmp"
-          className="hidden"
-          onClick={(e) => {
-            (e.target as HTMLInputElement).value = '';
-          }}
-          onChange={handleHeroInputChange}
-        />
-
-        {/* Drag Overlay on Hero */}
-        {isHeroDragging && (
-          <div className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center border-4 border-dashed border-[#D0AF60] pointer-events-none transition-all">
-            <Upload className="w-14 h-14 text-[#D0AF60] mb-3 animate-bounce" />
-            <p className="text-base sm:text-lg font-semibold tracking-wider text-[#FAF7F2] bg-[#1A1A1A]/90 px-6 py-3 rounded-full border border-[#D0AF60]/50 shadow-2xl">
-              Drop image here to update Velora Hero background
-            </p>
-          </div>
-        )}
-
-        {/* Full-Screen Hero Background Image with Parallax Movement */}
+        {/* Full-Screen Hero Background Image (Scrolls naturally up with section) */}
         {activeHeroImage && (
           <div
             id="velora-hero-background-image"
@@ -281,11 +240,8 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
               backgroundPosition: 'center 40%',
               backgroundSize: 'cover',
               backgroundRepeat: 'no-repeat',
-              transform: `translate3d(0, ${parallaxOffset}px, 0)`,
-              height: '120vh',
-              top: '-10vh',
             }}
-            className="absolute inset-x-0 w-full z-0 pointer-events-none will-change-transform transition-opacity duration-300"
+            className="absolute inset-0 w-full h-full z-0 pointer-events-none transition-opacity duration-300"
             aria-hidden="true"
           />
         )}
@@ -297,28 +253,20 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         <div className="relative z-10 flex-1" />
 
         {/* Bottom Bar */}
-        <div
-          style={{
-            transform: `translate3d(0, ${contentShift * 0.7}px, 0)`,
-            opacity: contentFade,
-          }}
-          className="relative z-10 w-full flex items-end justify-between pt-6 will-change-transform transition-opacity duration-75"
-        >
+        <div className="relative z-10 w-full flex items-end justify-between pt-6">
           {/* Bottom-left corner heading and subheading removed per user request */}
         </div>
       </section>
 
       {/* =======================================================================
           SECTION 2: BRANDING & PACKAGING OVERVIEW
-          - Elevated z-index (z-20) with soft top elevation shadow & subtle overlap
-          - Creates the physical sheet/curtain effect scrolling smoothly over the hero image
           - Background: Pure White (#FFFFFF) in default mode, Deep Charcoal (#141414) in dark mode
           - Primary Font: Modern Serif (Playfair Display)
           - Secondary Font: Clean Sans-Serif (Montserrat / Poppins)
          ======================================================================= */}
       <section
         id="velora-overview-section"
-        className={`relative z-20 w-full transition-colors duration-300 rounded-t-[32px] sm:rounded-t-[44px] -mt-8 sm:-mt-12 shadow-[0_-25px_60px_rgba(0,0,0,0.20)] ${
+        className={`relative z-20 w-full transition-colors duration-300 rounded-t-[32px] sm:rounded-t-[44px] ${
           isDarkMode ? 'bg-[#141414] text-[#FAF7F2]' : 'bg-white text-[#1A1A1A]'
         }`}
       >
@@ -411,25 +359,19 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
          ======================================================================= */}
       <section
         id="velora-logo-variations-section"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
         className={`relative w-full py-2 sm:py-3 lg:py-3.5 transition-colors duration-300 select-none ${
           isDarkMode ? 'bg-[#141414]' : 'bg-white'
         }`}
       >
         <div className="w-full max-w-[1540px] xl:max-w-[1640px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16">
           <div
-            className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border transition-colors duration-300 group ${
+            className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border transition-colors duration-300 ${
               isDarkMode
                 ? 'bg-[#181818] border-neutral-800'
                 : 'bg-white border-neutral-200/80'
             }`}
           >
-            {/* Display Custom Uploaded Image or Default Master Lockup Artboard */}
+            {/* Display Image or Default Master Lockup Artboard */}
             {activeVariationsImage ? (
               <img
                 src={activeVariationsImage}
@@ -439,52 +381,6 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
               />
             ) : (
               <VeloraLockupArtboard className="w-full" />
-            )}
-
-            {/* Discreet Hover Control in top corner to change or reset section image */}
-            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <input
-                ref={fileInputRef}
-                type="file"
-                id="velora-logo-upload-input"
-                accept="image/*,.jpg,.jpeg,.png,.webp,.svg,.avif,.bmp"
-                className="hidden"
-                onClick={(e) => {
-                  (e.target as HTMLInputElement).value = '';
-                }}
-                onChange={handleInputChange}
-              />
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/80 hover:bg-black text-white backdrop-blur-md transition-all shadow-lg cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5 text-[#D0AF60]" />
-                <span>Change Image</span>
-              </button>
-
-              {customImage && (
-                <button
-                  type="button"
-                  onClick={handleResetImage}
-                  title="Reset to default artboard"
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium bg-black/60 hover:bg-black/80 text-neutral-300 hover:text-white backdrop-blur-md transition-all shadow-lg cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Reset</span>
-                </button>
-              )}
-            </div>
-
-            {/* Drag & Drop Feedback Overlay */}
-            {isDragging && (
-              <div className="absolute inset-0 z-30 bg-[#D0AF60]/25 backdrop-blur-xs flex flex-col items-center justify-center border-4 border-dashed border-[#D0AF60] pointer-events-none rounded-2xl sm:rounded-3xl">
-                <Upload className="w-12 h-12 text-[#D0AF60] mb-3 animate-bounce" />
-                <p className="text-base font-bold tracking-widest uppercase text-[#1A1A1A] bg-white/95 px-6 py-2.5 rounded-full shadow-lg">
-                  Drop image to update section
-                </p>
-              </div>
             )}
           </div>
         </div>

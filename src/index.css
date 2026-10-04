@@ -154,4 +154,31 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+/* ========================================================================= */
+/* INERTIAL MOMENTUM SCROLLING OPTIMIZATIONS ACROSS ALL SUBPAGES & CARDS    */
+/* ========================================================================= */
+#my-services-page-container,
+#my-work-page-container,
+#about-me-page-container,
+#contact-us-page-container,
+#resume-page-container {
+  scroll-behavior: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#anti-case-study-modal,
+#velora-case-study-modal,
+#soulmate-case-study-modal,
+#furnicom-case-study-modal,
+#brand-identity-showcase-modal {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#services-showcase-container {
+  will-change: transform;
+}
+
+
 

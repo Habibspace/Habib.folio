@@ -324,12 +324,71 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
             </div>
 
             {/* Right: Subtitle flank */}
-            <div className={`space-y-1.5 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
-              isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
-            }`}>
-              <p className="leading-snug">Where ideas turn into identities,</p>
-              <p className="leading-snug text-neutral-500 dark:text-neutral-400">crafting experiences that resonate.</p>
-            </div>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.35 }}
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.09,
+                    delayChildren: 0.12,
+                  },
+                },
+              }}
+              className={`space-y-1.5 text-sm sm:text-base font-normal max-w-sm lg:pb-3 ${
+                isDarkMode ? 'text-neutral-300' : 'text-[#18181b]'
+              }`}
+            >
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug"
+                >
+                  Where ideas turn into identities,
+                </motion.p>
+              </div>
+
+              <div className="overflow-hidden pb-1 -mb-1">
+                <motion.p
+                  variants={{
+                    hidden: {
+                      y: '115%',
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    },
+                    visible: {
+                      y: ['115%', '-2.8%', '0%'],
+                      opacity: [0, 0.95, 1],
+                      transition: {
+                        duration: 0.82,
+                        times: [0, 0.70, 1],
+                        ease: ['easeOut', 'easeInOut'],
+                      },
+                    },
+                  }}
+                  className="leading-snug text-neutral-500 dark:text-neutral-400"
+                >
+                  crafting experiences that resonate.
+                </motion.p>
+              </div>
+            </motion.div>
 
           </div>
         </section>

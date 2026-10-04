@@ -8,6 +8,7 @@ interface NavbarProps {
   onOpenMyServices?: () => void;
   onOpenAboutMe?: () => void;
   onOpenContact?: () => void;
+  onOpenResume?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ 
@@ -17,6 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenMyServices,
   onOpenAboutMe,
   onOpenContact,
+  onOpenResume,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -61,6 +63,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       onOpenAboutMe();
     } else if (id === 'contact' && onOpenContact) {
       onOpenContact();
+    } else if (id === 'experience' && onOpenResume) {
+      onOpenResume();
     } else {
       onNavigate(id);
     }
