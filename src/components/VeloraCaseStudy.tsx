@@ -13,7 +13,7 @@ import { RelatedProjectsSection } from './RelatedProjectsSection';
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
 import { PROJECTS } from '../data/portfolioData';
-import veloraLookbookEditorialImg from '../assets/images/regenerated_image_1789748480102.jpg';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 import {
   saveImageToStorage,
   getImageFromStorage,
@@ -147,8 +147,7 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
     };
   }, []);
 
-  const defaultVeloraHeroUrl = 'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png';
-  const activeHeroImage = customHeroImage || defaultVeloraHeroUrl;
+  const activeHeroImage = customHeroImage || CASE_STUDY_ASSETS.velora.heroCover;
   const activeVariationsImage = customImage || null;
 
   // Dynamic Parallax calculations:
@@ -351,15 +350,14 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
           SECTION 4: 2-IMAGE SHOWCASE SECTION (PACKAGING & APPAREL SUITE)
           - Two images side-by-side on desktop with generous gutters & rounded corners
           - Naturally expands to real image dimensions without cropping
-          - Interactive upload & drag-and-drop support for both slots
          ======================================================================= */}
       <VeloraTwoGridSection
         id="velora-brand-application-section-packaging"
         isDarkMode={isDarkMode}
         storageKey1="velora_grid_image_0"
         storageKey2="velora_grid_image_1"
-        defaultImageUrl1="https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop"
-        defaultImageUrl2="https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=1200&auto=format&fit=crop"
+        defaultImageUrl1={CASE_STUDY_ASSETS.velora.packagingSuite}
+        defaultImageUrl2={CASE_STUDY_ASSETS.velora.hangTags}
         altText1="Velora Luxury Packaging Presentation Box"
         altText2="Velora Minimalist Hang Tags & Garment Details"
       />
@@ -368,7 +366,6 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
           SECTION 5: SINGLE IMAGE SHOWCASE SECTION (LOOKBOOK & EDITORIAL)
           - Single full-width image section with refined safe gutters & rounded corners
           - Behaves as a dedicated section, naturally adapting to the image's real size
-          - Interactive upload & drag-and-drop support with independent storage
          ======================================================================= */}
       <CaseStudySingleImageSection
         id="velora-brand-application-section-1"
@@ -377,14 +374,13 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         altText="Velora Lookbook & Runway Presentation"
         title="VELORA Lookbook"
         subtitle="Autumn / Winter Runway & Editorial Campaign"
-        defaultImageUrl={veloraLookbookEditorialImg}
+        defaultImageUrl={CASE_STUDY_ASSETS.velora.lookbook}
       />
 
       {/* =======================================================================
           SECTION 6: SINGLE IMAGE SHOWCASE SECTION (PACKAGING & COLLATERAL)
           - Single full-width image section with refined safe gutters & rounded corners
           - Behaves as a dedicated section, naturally adapting to the image's real size
-          - Interactive upload & drag-and-drop support with independent storage
          ======================================================================= */}
       <CaseStudySingleImageSection
         id="velora-brand-application-section-2"
@@ -393,14 +389,13 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         altText="Velora Packaging, Stationery & Collateral"
         title="VELORA Collateral"
         subtitle="Luxury Stationery, Embossed Identity & Gold Foil Details"
-        defaultImageUrl="https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.velora.collateral}
       />
 
       {/* =======================================================================
           SECTION 7: SINGLE IMAGE SHOWCASE SECTION (ATELIER CRAFTSMANSHIP)
           - Single full-width image section with refined safe gutters & rounded corners
           - Naturally expands to real image dimensions without cropping
-          - Interactive upload & drag-and-drop support with independent storage
          ======================================================================= */}
       <CaseStudySingleImageSection
         id="velora-brand-application-section-craft"
@@ -410,7 +405,7 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         altText="Velora Atelier & Craftsmanship Details"
         title="VELORA Atelier & Craftsmanship"
         subtitle="Bespoke Woven Labels, Fine Silk Lining & Gold Embossed Accents"
-        defaultImageUrl="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.velora.craftsmanship}
       />
 
       {/* =======================================================================

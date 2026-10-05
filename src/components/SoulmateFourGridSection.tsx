@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getImageFromStorage } from '../utils/caseStudyImageStorage';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 
 interface GridSlotProps {
   index: number;
@@ -9,10 +10,10 @@ interface GridSlotProps {
 }
 
 const DEFAULT_SLOT_IMAGES = [
-  'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop',
+  CASE_STUDY_ASSETS.soulmate.stationerySuite,
+  CASE_STUDY_ASSETS.soulmate.invitationGold,
+  CASE_STUDY_ASSETS.soulmate.archwaysSignage,
+  CASE_STUDY_ASSETS.soulmate.heroCover,
 ];
 
 const GridSlot: React.FC<GridSlotProps> = ({ index, isDarkMode, defaultGraphic, defaultImageUrl }) => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getImageFromStorage } from '../utils/caseStudyImageStorage';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 
 interface TwoGridSlotProps {
   index: number;
@@ -9,8 +10,8 @@ interface TwoGridSlotProps {
 }
 
 const DEFAULT_TWO_GRID_IMAGES = [
-  'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1200&auto=format&fit=crop',
+  CASE_STUDY_ASSETS.soulmate.stationerySuite,
+  CASE_STUDY_ASSETS.soulmate.archwaysSignage,
 ];
 
 const TwoGridSlot: React.FC<TwoGridSlotProps> = ({ index, isDarkMode, defaultGraphic, defaultImageUrl }) => {

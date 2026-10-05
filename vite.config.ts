@@ -5,7 +5,57 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'sync-case-study-images-plugin',
+        configureServer(server) {
+          server.middlewares.use('/api/sync-case-study-images', (req, res, next) => {
+            if (req.method === 'POST') {
+              let body = '';
+              req.on('data', chunk => { body += chunk; });
+              req.on('end', () => {
+                try {
+                  const parsed = JSON.parse(body || '{}');
+                  const images = parsed.images || {};
+                  const fs = require('fs');
+                  const assetsDir = path.resolve(__dirname, 'src/assets/images');
+                  if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
+                  
+                  const syncedKeys = [];
+                  for (const [key, dataUrl] of Object.entries(images)) {
+                    if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+                      const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+                      if (match) {
+                        const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
+                        const buffer = Buffer.from(match[2], 'base64');
+                        const filename = `synced_${key}.${ext}`;
+                        fs.writeFileSync(path.join(assetsDir, filename), buffer);
+                        syncedKeys.push({ key, filename });
+                      }
+                    }
+                  }
+                  const manifestDir = path.resolve(__dirname, 'src/data');
+                  if (!fs.existsSync(manifestDir)) fs.mkdirSync(manifestDir, { recursive: true });
+                  fs.writeFileSync(
+                    path.join(manifestDir, 'syncedCaseStudyImages.json'),
+                    JSON.stringify(syncedKeys, null, 2)
+                  );
+                  res.setHeader('Content-Type', 'application/json');
+                  res.end(JSON.stringify({ success: true, count: syncedKeys.length }));
+                } catch (err) {
+                  res.statusCode = 500;
+                  res.end(JSON.stringify({ error: err.message }));
+                }
+              });
+            } else {
+              next();
+            }
+          });
+        }
+      }
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

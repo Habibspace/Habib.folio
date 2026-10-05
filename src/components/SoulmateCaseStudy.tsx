@@ -14,21 +14,14 @@ import { RelatedProjectsSection } from './RelatedProjectsSection';
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
 import { PROJECTS } from '../data/portfolioData';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 import {
   saveImageToStorage,
   getImageFromStorage,
   removeImageFromStorage,
 } from '../utils/caseStudyImageStorage';
 
-// =========================================================================
-// QUICK IMAGE SWAP (SIMPLE NORMAL IMAGES):
-// To replace any section image later, just swap the imported file
-// or paste any image URL string into these variables. Clean, direct, and simple!
-// =========================================================================
 import defaultSoulmateLogo from '../assets/images/soulmate_logo.svg';
-
-const defaultSoulmateBg = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop';
-const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
 
 interface SoulmateCaseStudyProps {
   project: Project;
@@ -165,8 +158,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
   }, []);
 
   // Always use the real Soulmate cover image for all users on launch
-  const defaultHeroImageUrl = soulmateCoverImg;
-  const activeHeroImage = customHeroImage || defaultHeroImageUrl;
+  const activeHeroImage = customHeroImage || CASE_STUDY_ASSETS.soulmate.heroCover;
   const logoImage = defaultSoulmateLogo;
   // Optional direct URL for logo variations section:
   const defaultVariationsImageUrl = '';
@@ -407,7 +399,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 1"
         title="SOL Mate Application"
         subtitle="Brand Identity & Editorial Presentation"
-        defaultImageUrl="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.soulmate.estateBg}
       />
 
       {/* =======================================================================
@@ -423,7 +415,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 2"
         title="SOL Mate Collateral"
         subtitle="Signage, Packaging & Environmental Graphics"
-        defaultImageUrl="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.soulmate.invitationGold}
       />
 
       {/* =======================================================================
@@ -447,7 +439,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 3"
         title="SOL Mate Experience"
         subtitle="Visual Identity, Packaging & Brand World"
-        defaultImageUrl="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.soulmate.archwaysSignage}
       />
 
       {/* =======================================================================

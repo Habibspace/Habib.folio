@@ -2,8 +2,9 @@ import { Project, Service, Testimonial, Award, Experience } from '../types';
 import regeneratedFoodWebImg from '../assets/images/regenerated_image_1788261947358.png';
 import regeneratedMoodboardImg from '../assets/images/regenerated_image_1788280709229.png';
 import regeneratedHeroImg from '../assets/images/regenerated_image_1788281572849.png';
-const soulmateImg = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop';
-const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
+import { CASE_STUDY_ASSETS } from './caseStudyStaticAssets';
+const soulmateImg = CASE_STUDY_ASSETS.soulmate.estateBg;
+const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
 import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
 import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
@@ -103,22 +104,22 @@ export const PROJECTS: Project[] = [
     category: 'Logo & Branding',
     client: 'Velora Fashion Group',
     year: '2026',
-    image: 'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png',
+    image: CASE_STUDY_ASSETS.velora.heroCover,
     gallery: [
-      'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png',
-      'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1200&auto=format&fit=crop',
+      CASE_STUDY_ASSETS.velora.heroCover,
+      CASE_STUDY_ASSETS.velora.packagingSuite,
+      CASE_STUDY_ASSETS.velora.hangTags,
+      CASE_STUDY_ASSETS.velora.lookbook,
     ],
     caseStudyMedia: {
-      heroImage: regeneratedHeroImg,
+      heroImage: CASE_STUDY_ASSETS.velora.heroCover,
       moodboardImage: regeneratedMoodboardImg,
-      garmentTagImage: 'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop',
-      packagingImage: 'https://images.unsplash.com/photo-1589363360147-4f2d01e51240?q=80&w=1200&auto=format&fit=crop',
-      shoppingBagImage: 'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop',
-      storefrontImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop',
-      lookbookImage: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1200&auto=format&fit=crop',
-      digitalWebImage: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop',
+      garmentTagImage: CASE_STUDY_ASSETS.velora.hangTags,
+      packagingImage: CASE_STUDY_ASSETS.velora.packagingSuite,
+      shoppingBagImage: CASE_STUDY_ASSETS.velora.packagingSuite,
+      storefrontImage: CASE_STUDY_ASSETS.velora.craftsmanship,
+      lookbookImage: CASE_STUDY_ASSETS.velora.lookbook,
+      digitalWebImage: CASE_STUDY_ASSETS.velora.collateral,
       digitalTiles: [
         'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=600&auto=format&fit=crop',
         'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=600&auto=format&fit=crop',
@@ -206,7 +207,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'FinPulse Technologies',
     location: 'Mumbai, India',
     rating: 4.5,
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop',
+    avatar: CASE_STUDY_ASSETS.avatars.sarah,
   },
   {
     id: 't-aarav',
@@ -216,7 +217,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Nexus Mobility India',
     location: 'Bengaluru, India',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop',
+    avatar: CASE_STUDY_ASSETS.avatars.michael,
   },
   {
     id: 't-rohit',
@@ -226,7 +227,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Zenith Health AI',
     location: 'Hyderabad, India',
     rating: 4.5,
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop',
+    avatar: CASE_STUDY_ASSETS.avatars.elena,
   },
   {
     id: 't-eleonore',
@@ -236,7 +237,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Solaris Maison',
     location: 'Paris, France',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
+    avatar: CASE_STUDY_ASSETS.avatars.david,
   },
   {
     id: 't-henry',
@@ -246,7 +247,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Food Express Inc',
     location: 'San Francisco, CA',
     rating: 4.5,
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop',
+    avatar: CASE_STUDY_ASSETS.avatars.jessica,
   },
 ];
 
