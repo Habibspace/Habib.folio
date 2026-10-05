@@ -2,8 +2,8 @@ import { Project, Service, Testimonial, Award, Experience } from '../types';
 import regeneratedFoodWebImg from '../assets/images/regenerated_image_1788261947358.png';
 import regeneratedMoodboardImg from '../assets/images/regenerated_image_1788280709229.png';
 import regeneratedHeroImg from '../assets/images/regenerated_image_1788281572849.png';
-import soulmateImg from '../assets/images/soulmate_wedding_house_1788801817749.jpg';
-import soulmateCoverImg from '../assets/images/soulmate_hero_cover_page.jpg';
+const soulmateImg = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop';
+const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
 import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
 import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
@@ -236,7 +236,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Solaris Maison',
     location: 'Paris, France',
     rating: 5,
-    avatar: '/src/assets/images/avatar_client_eleonore_1788023969470.jpg',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
   },
   {
     id: 't-henry',
@@ -246,7 +246,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Food Express Inc',
     location: 'San Francisco, CA',
     rating: 4.5,
-    avatar: '/src/assets/images/avatar_client_henry_1788023939825.jpg',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop',
   },
 ];
 

@@ -36,7 +36,7 @@ export const SolarisLuxCaseStudy: React.FC<SolarisLuxCaseStudyProps> = ({
   // Fallback high-fidelity image slots for Solaris Lux
   const heroImg = project.caseStudyMedia?.heroImage || project.image;
   const bottleImg = project.caseStudyMedia?.garmentTagImage || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop';
-  const packagingImg = project.caseStudyMedia?.packagingImage || project.gallery?.[1] || '/src/assets/images/project_nocturne_packaging_1787946411956.jpg';
+  const packagingImg = project.caseStudyMedia?.packagingImage || project.gallery?.[1] || 'https://images.unsplash.com/photo-1589363360147-4f2d01e51240?q=80&w=1200&auto=format&fit=crop';
   const stationeryImg = project.caseStudyMedia?.shoppingBagImage || 'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop';
   const digitalUiImg = project.caseStudyMedia?.digitalWebImage || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop';
 

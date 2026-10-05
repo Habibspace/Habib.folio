@@ -17,8 +17,8 @@ import {
   X,
   Plus
 } from 'lucide-react';
-import customSofaBanner from '../assets/images/custom_sofa_banner_1790192144337.jpg';
 import elevateSpaceBanner from '../assets/images/elevate_space_banner_1790192480831.jpg';
+const customSofaBanner = elevateSpaceBanner;
 
 interface AntiLiveWebsiteProps {
   onBackToCaseStudy?: () => void;

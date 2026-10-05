@@ -2,7 +2,9 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Award, Compass, Eye, Sparkles, Terminal, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { STATS, AWARDS } from '../data/portfolioData';
-import shabibPortrait from '../assets/images/shabib_portrait_1787952434381.jpg';
+import heroCutout from '../assets/images/habib_male_cutout_transparent.png';
+
+const shabibPortrait = heroCutout;
 
 export const AboutSection: React.FC = () => {
   return (

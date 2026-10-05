@@ -237,42 +237,6 @@ export const FurnicomCaseStudy: React.FC<FurnicomCaseStudyProps> = ({
                     className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                   />
 
-                  {/* Interactive Upload / Replace Toolbar */}
-                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 bg-black/70 backdrop-blur-md p-1.5 rounded-lg border border-white/20">
-                    <input
-                      ref={coverFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) =>
-                        handleImageUpload(e, 'furnicom_cover_showcase_img', setCoverImage)
-                      }
-                    />
-                    <button
-                      onClick={() => coverFileInputRef.current?.click()}
-                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-white bg-[#2D4940] hover:bg-[#385c51] rounded transition-colors"
-                      title="Replace showcase image"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Change Image</span>
-                    </button>
-                    {coverImage !== furnicomMultiDevices && (
-                      <button
-                        onClick={() =>
-                          handleResetImage(
-                            furnicomMultiDevices,
-                            'furnicom_cover_showcase_img',
-                            setCoverImage,
-                            coverFileInputRef
-                          )
-                        }
-                        className="p-1 text-white/80 hover:text-white rounded transition-colors"
-                        title="Reset to default image"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>

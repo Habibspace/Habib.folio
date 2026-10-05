@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Sun,
   Moon,
-  Upload,
-  RotateCcw
 } from 'lucide-react';
 import { Project } from '../types';
 import { LogoVariationsArtboard } from './LogoVariationsArtboard';
@@ -27,9 +25,10 @@ import {
 // To replace any section image later, just swap the imported file
 // or paste any image URL string into these variables. Clean, direct, and simple!
 // =========================================================================
-import defaultSoulmateBg from '../assets/images/soulmate_wedding_house_1788801817749.jpg';
-import soulmateCoverImg from '../assets/images/soulmate_hero_cover_page.jpg';
 import defaultSoulmateLogo from '../assets/images/soulmate_logo.svg';
+
+const defaultSoulmateBg = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop';
+const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
 
 interface SoulmateCaseStudyProps {
   project: Project;
@@ -37,6 +36,8 @@ interface SoulmateCaseStudyProps {
   onSelectProject: (p: Project) => void;
   prevProject: Project;
   nextProject: Project;
+  isDarkMode?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
@@ -45,12 +46,48 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
   onSelectProject,
   prevProject,
   nextProject,
+  isDarkMode: propIsDarkMode,
+  onToggleTheme,
 }) => {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isHeroDragging, setIsHeroDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const heroFileInputRef = useRef<HTMLInputElement>(null);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof propIsDarkMode === 'boolean') return propIsDarkMode;
+    if (typeof document !== 'undefined') {
+      return (
+        document.documentElement.classList.contains('dark') ||
+        localStorage.getItem('portfolio_theme_dark') === 'true'
+      );
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof propIsDarkMode === 'boolean') {
+      setIsDarkMode(propIsDarkMode);
+    }
+  }, [propIsDarkMode]);
+
+  useEffect(() => {
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ isDark: boolean }>;
+      if (typeof customEvent.detail?.isDark === 'boolean') {
+        setIsDarkMode(customEvent.detail.isDark);
+      } else if (typeof document !== 'undefined') {
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'portfolio_theme_dark') {
+        setIsDarkMode(e.newValue === 'true');
+      }
+    };
+    window.addEventListener('portfolio-theme-change', handleThemeChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('portfolio-theme-change', handleThemeChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState<number>(0);
 
@@ -131,89 +168,9 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
   const defaultHeroImageUrl = soulmateCoverImg;
   const activeHeroImage = customHeroImage || defaultHeroImageUrl;
   const logoImage = defaultSoulmateLogo;
-  // Optional direct URL for logo variations section (or upload via UI):
+  // Optional direct URL for logo variations section:
   const defaultVariationsImageUrl = '';
   const activeVariationsImage = customImage || defaultVariationsImageUrl;
-
-  const handleHeroFileSelect = (file: File) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      setCustomHeroImage(dataUrl);
-      try {
-        await saveImageToStorage('soulmate_hero_cover_img', dataUrl);
-      } catch (err) {
-        console.warn('Hero image storage save failed:', err);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleHeroInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      handleHeroFileSelect(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleHeroDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsHeroDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleHeroFileSelect(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleResetHeroImage = async () => {
-    setCustomHeroImage(null);
-    await removeImageFromStorage('soulmate_hero_cover_img');
-    if (heroFileInputRef.current) {
-      heroFileInputRef.current.value = '';
-    }
-  };
-
-  const handleFileSelect = (file: File) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      setCustomImage(dataUrl);
-      try {
-        await saveImageToStorage('soulmate_logo_variations_img', dataUrl);
-      } catch (err) {
-        console.warn('Storage save failed:', err);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      handleFileSelect(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileSelect(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleResetImage = async () => {
-    setCustomImage(null);
-    await removeImageFromStorage('soulmate_logo_variations_img');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
 
   const scrollToOverview = () => {
     const el = document.getElementById('soulmate-overview-section');
@@ -238,7 +195,9 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
       id="soulmate-case-study-modal"
       data-no-inertial-scroll="true"
       onScroll={(e) => setScrollY(e.currentTarget.scrollTop)}
-      className="fixed inset-0 z-50 bg-white overflow-y-auto overflow-x-hidden selection:bg-[#E8C4C4]/40 selection:text-[#1A1A1A] text-[#1A1A1A] font-sans animate-in fade-in duration-300"
+      className={`fixed inset-0 z-50 overflow-y-auto overflow-x-hidden font-sans transition-colors duration-300 selection:bg-[#E8C4C4]/40 selection:text-[#1A1A1A] animate-in fade-in duration-300 ${
+        isDarkMode ? 'bg-[#141414] text-[#FDF8F0]' : 'bg-white text-[#1A1A1A]'
+      }`}
       style={{ fontFamily: "'Montserrat', 'Poppins', sans-serif" }}
     >
       {/* Universal Page Header (identical on all subpages) */}
@@ -246,6 +205,9 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         onBack={onClose}
         currentPage="soulmate"
         scrollContainerRef={scrollContainerRef}
+        theme={isDarkMode ? 'dark' : 'light'}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
       />
 
       {/* =======================================================================
@@ -396,12 +358,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
          ======================================================================= */}
       <section
         id="soulmate-logo-variations-section"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
         className={`relative w-full py-2 sm:py-3 lg:py-3.5 transition-colors duration-300 select-none ${
           isDarkMode ? 'bg-[#141414]' : 'bg-white'
         }`}
@@ -409,7 +365,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         {/* Section Container with responsive gutters so it doesn't touch the wall */}
         <div className="w-full max-w-[1540px] xl:max-w-[1640px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16">
           <div
-            className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border transition-colors duration-300 group ${
+            className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border transition-colors duration-300 ${
               isDarkMode
                 ? 'bg-[#181818] border-neutral-800'
                 : 'bg-white border-neutral-200/80'
@@ -426,52 +382,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
             ) : (
               <LogoVariationsArtboard className="w-full" />
             )}
-
-            {/* Discreet Hover Control in top corner to change or reset section image */}
-            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <input
-                ref={fileInputRef}
-                type="file"
-                id="soulmate-logo-upload-input"
-                accept="image/*,.jpg,.jpeg,.png,.webp,.svg,.avif,.bmp"
-                className="hidden"
-                onClick={(e) => {
-                  (e.target as HTMLInputElement).value = '';
-                }}
-                onChange={handleInputChange}
-              />
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/80 hover:bg-black text-white backdrop-blur-md transition-all shadow-lg cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5 text-[#C9A96E]" />
-                <span>Change Image</span>
-              </button>
-
-              {customImage && (
-                <button
-                  type="button"
-                  onClick={handleResetImage}
-                  title="Reset to default artboard"
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium bg-black/60 hover:bg-black/80 text-neutral-300 hover:text-white backdrop-blur-md transition-all shadow-lg cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Reset</span>
-                </button>
-              )}
-            </div>
-
-            {/* Drag & Drop Feedback Overlay */}
-            {isDragging && (
-              <div className="absolute inset-0 z-30 bg-[#C9A96E]/25 backdrop-blur-xs flex flex-col items-center justify-center border-4 border-dashed border-[#C9A96E] pointer-events-none rounded-2xl sm:rounded-3xl">
-                <Upload className="w-12 h-12 text-[#C9A96E] mb-3 animate-bounce" />
-                <p className="text-base font-bold tracking-widest uppercase text-[#1A1A1A] bg-white/95 px-6 py-2.5 rounded-full shadow-lg">
-                  Drop image to update section
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -481,7 +391,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           - Clean pure white background matching case study aesthetic
           - 2x2 layout: 2 side-by-side on top, 2 side-by-side beneath
           - Refined gaps and margins with rounded corners
-          - Interactive upload & drag-and-drop support for all 4 slots
          ======================================================================= */}
       <SoulmateFourGridSection isDarkMode={isDarkMode} />
 
@@ -490,7 +399,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           - Clean pure white background matching case study aesthetic
           - Single full-width image section with refined safe gutters & rounded corners
           - Behaves as a dedicated section, naturally adapting to the image's real size
-          - Interactive upload & drag-and-drop support
          ======================================================================= */}
       <SoulmateSingleImageSection
         id="soulmate-brand-application-section-1"
@@ -499,6 +407,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 1"
         title="SOL Mate Application"
         subtitle="Brand Identity & Editorial Presentation"
+        defaultImageUrl="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop"
       />
 
       {/* =======================================================================
@@ -506,7 +415,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           - Clean pure white background matching case study aesthetic
           - Single full-width image section with refined safe gutters & rounded corners
           - Behaves as a dedicated section, naturally adapting to the image's real size
-          - Interactive upload & drag-and-drop support with independent storage
          ======================================================================= */}
       <SoulmateSingleImageSection
         id="soulmate-brand-application-section-2"
@@ -515,6 +423,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 2"
         title="SOL Mate Collateral"
         subtitle="Signage, Packaging & Environmental Graphics"
+        defaultImageUrl="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop"
       />
 
       {/* =======================================================================
@@ -522,7 +431,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           - Clean pure white background matching case study aesthetic
           - Two images side-by-side on desktop with generous gutters & rounded corners
           - Naturally expands to real image dimensions without cropping
-          - Interactive upload & drag-and-drop support for both slots
          ======================================================================= */}
       <SoulmateTwoGridSection isDarkMode={isDarkMode} />
 
@@ -531,7 +439,6 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
           - Clean pure white background matching case study aesthetic
           - Single full-width image section with refined safe gutters & rounded corners
           - Naturally expands to real image dimensions without cropping
-          - Interactive upload & drag-and-drop support with independent storage
          ======================================================================= */}
       <SoulmateSingleImageSection
         id="soulmate-brand-application-section-3"
@@ -540,6 +447,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
         altText="Soulmate Brand Application Showcase 3"
         title="SOL Mate Experience"
         subtitle="Visual Identity, Packaging & Brand World"
+        defaultImageUrl="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1600&auto=format&fit=crop"
       />
 
       {/* =======================================================================

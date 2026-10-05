@@ -14,6 +14,7 @@ interface MyWorkPageProps {
   onContactClick?: () => void;
   initialProjectId?: string;
   isDarkMode?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export const MyWorkPage: React.FC<MyWorkPageProps> = ({ 
@@ -21,6 +22,7 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
   onContactClick, 
   initialProjectId,
   isDarkMode = false,
+  onToggleTheme,
 }) => {
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [selectedWorkItem, setSelectedWorkItem] = useState<WorkProjectItem | null>(null);
@@ -618,6 +620,10 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
           onClose={() => setSelectedCaseStudyProject(null)}
           onSelectProject={(p) => setSelectedCaseStudyProject(p)}
           allProjects={PROJECTS}
+          isDarkMode={isDarkMode}
+          onToggleTheme={onToggleTheme || (() => {
+            window.dispatchEvent(new CustomEvent('portfolio-theme-toggle'));
+          })}
         />
       )}
     </div>

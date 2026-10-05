@@ -9,6 +9,8 @@ interface ProjectModalProps {
   onClose: () => void;
   onSelectProject: (p: Project) => void;
   allProjects: Project[];
+  isDarkMode?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({
@@ -16,6 +18,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   onClose,
   onSelectProject,
   allProjects,
+  isDarkMode,
+  onToggleTheme,
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -54,6 +58,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         onSelectProject={onSelectProject}
         prevProject={prevProject}
         nextProject={nextProject}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
       />
     );
   }
@@ -66,6 +72,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         onSelectProject={onSelectProject}
         prevProject={prevProject}
         nextProject={nextProject}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
       />
     );
   }
@@ -78,6 +86,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       onSelectProject={onSelectProject}
       prevProject={prevProject}
       nextProject={nextProject}
+      isDarkMode={isDarkMode}
+      onToggleTheme={onToggleTheme}
     />
   );
 };

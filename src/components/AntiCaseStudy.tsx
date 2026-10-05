@@ -35,8 +35,8 @@ import furnicomCoverHero from '../assets/images/furnicom_cover_hero_179019324279
 import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
 import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
-import customSofaBanner from '../assets/images/custom_sofa_banner_1790192144337.jpg';
 import elevateSpaceBanner from '../assets/images/elevate_space_banner_1790192480831.jpg';
+const customSofaBanner = elevateSpaceBanner;
 
 export const ANTI_LIVE_SITE_URL = 'https://furnicom-beryl.vercel.app/';
 export const FURNICOM_LIVE_SITE_URL = ANTI_LIVE_SITE_URL;
@@ -47,6 +47,8 @@ interface AntiCaseStudyProps {
   onSelectProject: (p: Project) => void;
   prevProject: Project;
   nextProject: Project;
+  isDarkMode?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
@@ -55,8 +57,47 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
   onSelectProject,
   prevProject,
   nextProject,
+  isDarkMode: propIsDarkMode,
+  onToggleTheme,
 }) => {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof propIsDarkMode === 'boolean') return propIsDarkMode;
+    if (typeof document !== 'undefined') {
+      return (
+        document.documentElement.classList.contains('dark') ||
+        localStorage.getItem('portfolio_theme_dark') === 'true'
+      );
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof propIsDarkMode === 'boolean') {
+      setIsDarkMode(propIsDarkMode);
+    }
+  }, [propIsDarkMode]);
+
+  useEffect(() => {
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ isDark: boolean }>;
+      if (typeof customEvent.detail?.isDark === 'boolean') {
+        setIsDarkMode(customEvent.detail.isDark);
+      } else if (typeof document !== 'undefined') {
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'portfolio_theme_dark') {
+        setIsDarkMode(e.newValue === 'true');
+      }
+    };
+    window.addEventListener('portfolio-theme-change', handleThemeChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('portfolio-theme-change', handleThemeChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState<number>(0);
   const [activeBreakpoint, setActiveBreakpoint] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
@@ -219,6 +260,9 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
         onBack={onClose}
         currentPage="furnicom"
         scrollContainerRef={scrollContainerRef}
+        theme={isDarkMode ? 'dark' : 'light'}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
       />
 
       {/* Main Scrollable Body */}
@@ -361,71 +405,17 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                     </div>
                   )}
 
-                  {/* Image swap controls */}
-                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 bg-black/75 backdrop-blur-md p-1.5 rounded-lg border border-white/20 z-10">
-                    {coverShowcaseMode === 'devices' ? (
-                      <>
-                        <input
-                          ref={coverFileInputRef}
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) =>
-                            handleImageUpload(e, 'anti_cover_showcase_img', setCoverImage)
-                          }
-                        />
-                        <button
-                          onClick={() => coverFileInputRef.current?.click()}
-                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-[#0D3B36] hover:bg-[#134e47] rounded transition-colors"
-                        >
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>Change Image</span>
-                        </button>
-                        {coverImage !== furnicomMultiDevices && (
-                          <button
-                            onClick={() =>
-                              handleResetImage(
-                                furnicomMultiDevices,
-                                'anti_cover_showcase_img',
-                                setCoverImage,
-                                coverFileInputRef
-                              )
-                            }
-                            className="p-1.5 text-white/80 hover:text-white rounded transition-colors"
-                            title="Reset to default image"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          onClick={() => setIsMobileModalOpen(true)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-[#0D3B36] hover:bg-[#134e47] rounded transition-colors"
-                        >
-                          <Maximize2 className="w-3.5 h-3.5" />
-                          <span>Enlarge</span>
-                        </button>
-                        <input
-                          ref={mobileFileInputRef}
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) =>
-                            handleImageUpload(e, 'furnicom_mobile_screens_img', setMobileScreensImage)
-                          }
-                        />
-                        <button
-                          onClick={() => mobileFileInputRef.current?.click()}
-                          className="p-1.5 text-white/80 hover:text-white rounded transition-colors"
-                          title="Upload new mockup"
-                        >
-                          <Upload className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  {coverShowcaseMode === 'mobile' && (
+                    <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/75 backdrop-blur-md p-1.5 rounded-lg border border-white/20 z-10">
+                      <button
+                        onClick={() => setIsMobileModalOpen(true)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-[#0D3B36] hover:bg-[#134e47] rounded transition-colors"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Enlarge</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -633,42 +623,6 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                 referrerPolicy="no-referrer"
                 className="w-full h-auto block object-cover"
               />
-
-              {/* Upload controls */}
-              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 bg-black/80 backdrop-blur-md p-1.5 rounded-lg border border-white/20">
-                <input
-                  ref={heroFileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleImageUpload(e, 'anti_hero_screenshot_img', setHeroScreenshot)
-                  }
-                />
-                <button
-                  onClick={() => heroFileInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-[#0D3B36] hover:bg-[#134e47] rounded transition-colors"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Update Hero Screenshot</span>
-                </button>
-                {heroScreenshot !== furnicomHeroUi && (
-                  <button
-                    onClick={() =>
-                      handleResetImage(
-                        furnicomHeroUi,
-                        'anti_hero_screenshot_img',
-                        setHeroScreenshot,
-                        heroFileInputRef
-                      )
-                    }
-                    className="p-1.5 text-white/80 hover:text-white rounded transition-colors"
-                    title="Reset to default screenshot"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
             </div>
 
             {/* 4 Anatomical Callouts */}
@@ -993,47 +947,6 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                         <Maximize2 className="w-3.5 h-3.5" />
                         <span>Enlarge</span>
                       </button>
-                      <span className="text-white/30 text-xs">•</span>
-                      <input
-                        ref={mobileFileInputRef}
-                        type="file"
-                        accept="image/*,.jpg,.jpeg,.png,.webp,.svg,.avif"
-                        className="hidden"
-                        onChange={(e) =>
-                          handleImageUpload(e, 'furnicom_mobile_screens_img', setMobileScreensImage)
-                        }
-                      />
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          mobileFileInputRef.current?.click();
-                        }}
-                        className="flex items-center gap-1.5 text-xs text-white/90 hover:text-white transition-colors"
-                        title="Change mobile image"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Change</span>
-                      </button>
-                      {mobileScreensImage !== furnicomMobileScreens && (
-                        <>
-                          <span className="text-white/30 text-xs">•</span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleResetImage(
-                                furnicomMobileScreens,
-                                'furnicom_mobile_screens_img',
-                                setMobileScreensImage,
-                                mobileFileInputRef
-                              );
-                            }}
-                            className="text-white/70 hover:text-red-400 p-0.5 transition-colors"
-                            title="Reset to default image"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
                     </div>
                   </div>
                 </div>

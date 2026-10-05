@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, X, Sun, Moon } from 'lucide-react';
 
 export interface UniversalHeaderProps {
   onBack: () => void;
@@ -8,6 +8,8 @@ export interface UniversalHeaderProps {
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   onNavigatePage?: (target: string, projectId?: string) => void;
   theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
+  isDarkMode?: boolean;
 }
 
 interface MenuItem {

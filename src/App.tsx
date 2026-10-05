@@ -121,6 +121,9 @@ export default function App() {
           document.documentElement.classList.remove('dark');
         }
         localStorage.setItem('portfolio_theme_dark', String(nextMode));
+        window.dispatchEvent(
+          new CustomEvent('portfolio-theme-change', { detail: { isDark: nextMode } })
+        );
       }
     };
 
@@ -143,6 +146,17 @@ export default function App() {
       }, 1300);
     }
   };
+
+  // Support universal toggle requests from child components / modals
+  useEffect(() => {
+    const handleToggleRequest = () => {
+      toggleThemeWithSweep();
+    };
+    window.addEventListener('portfolio-theme-toggle', handleToggleRequest);
+    return () => {
+      window.removeEventListener('portfolio-theme-toggle', handleToggleRequest);
+    };
+  }, [isDarkMode]);
 
   // Sync hash changes
   useEffect(() => {
@@ -407,6 +421,7 @@ export default function App() {
           initialProjectId={selectedWorkProjectId}
           onContactClick={() => openContact()}
           isDarkMode={isDarkMode}
+          onToggleTheme={toggleThemeWithSweep}
         />
       ) : isMyServicesOpen ? (
         <MyServicesPage 
@@ -526,6 +541,8 @@ export default function App() {
               onClose={() => setSelectedProject(null)}
               onSelectProject={(p) => setSelectedProject(p)}
               allProjects={PROJECTS}
+              isDarkMode={isDarkMode}
+              onToggleTheme={toggleThemeWithSweep}
             />
           )}
         </div>

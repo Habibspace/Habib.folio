@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Sun,
   Moon,
-  Upload,
-  RotateCcw,
 } from 'lucide-react';
 import { Project } from '../types';
 import { VeloraLockupArtboard } from './VeloraLockupArtboard';
@@ -29,6 +27,8 @@ interface VeloraCaseStudyProps {
   onSelectProject: (p: Project) => void;
   prevProject: Project;
   nextProject: Project;
+  isDarkMode?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
@@ -37,12 +37,48 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
   onSelectProject,
   prevProject,
   nextProject,
+  isDarkMode: propIsDarkMode,
+  onToggleTheme,
 }) => {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isHeroDragging, setIsHeroDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const heroFileInputRef = useRef<HTMLInputElement>(null);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof propIsDarkMode === 'boolean') return propIsDarkMode;
+    if (typeof document !== 'undefined') {
+      return (
+        document.documentElement.classList.contains('dark') ||
+        localStorage.getItem('portfolio_theme_dark') === 'true'
+      );
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof propIsDarkMode === 'boolean') {
+      setIsDarkMode(propIsDarkMode);
+    }
+  }, [propIsDarkMode]);
+
+  useEffect(() => {
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ isDark: boolean }>;
+      if (typeof customEvent.detail?.isDark === 'boolean') {
+        setIsDarkMode(customEvent.detail.isDark);
+      } else if (typeof document !== 'undefined') {
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'portfolio_theme_dark') {
+        setIsDarkMode(e.newValue === 'true');
+      }
+    };
+    window.addEventListener('portfolio-theme-change', handleThemeChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('portfolio-theme-change', handleThemeChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState<number>(0);
 
@@ -115,86 +151,6 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
   const activeHeroImage = customHeroImage || defaultVeloraHeroUrl;
   const activeVariationsImage = customImage || null;
 
-  const handleHeroFileSelect = (file: File) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      setCustomHeroImage(dataUrl);
-      try {
-        await saveImageToStorage('velora_hero_cover_img', dataUrl);
-      } catch (err) {
-        console.warn('Hero image storage save failed:', err);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleHeroInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      handleHeroFileSelect(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleHeroDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsHeroDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleHeroFileSelect(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleResetHeroImage = async () => {
-    setCustomHeroImage(null);
-    await removeImageFromStorage('velora_hero_cover_img');
-    if (heroFileInputRef.current) {
-      heroFileInputRef.current.value = '';
-    }
-  };
-
-  const handleFileSelect = (file: File) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      setCustomImage(dataUrl);
-      try {
-        await saveImageToStorage('velora_logo_variations_img', dataUrl);
-      } catch (err) {
-        console.warn('Storage save failed:', err);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      handleFileSelect(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileSelect(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleResetImage = async () => {
-    setCustomImage(null);
-    await removeImageFromStorage('velora_logo_variations_img');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
   // Dynamic Parallax calculations:
   // - Hero background translates downward at ~0.42x scroll rate inside Section 1,
   //   causing it to move upward on-screen at ~0.58x relative speed with subtle depth
@@ -211,7 +167,9 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
       id="velora-case-study-modal"
       data-no-inertial-scroll="true"
       onScroll={(e) => setScrollY(e.currentTarget.scrollTop)}
-      className="fixed inset-0 z-50 bg-white overflow-y-auto overflow-x-hidden selection:bg-[#D0AF60]/30 selection:text-[#1A1A1A] text-[#1A1A1A] font-sans animate-in fade-in duration-300"
+      className={`fixed inset-0 z-50 overflow-y-auto overflow-x-hidden font-sans transition-colors duration-300 selection:bg-[#D0AF60]/30 selection:text-[#1A1A1A] animate-in fade-in duration-300 ${
+        isDarkMode ? 'bg-[#141414] text-[#FAF7F2]' : 'bg-white text-[#1A1A1A]'
+      }`}
       style={{ fontFamily: "'Montserrat', 'Poppins', sans-serif" }}
     >
       {/* Universal Page Header (identical on all subpages) */}
@@ -219,6 +177,9 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         onBack={onClose}
         currentPage="velora"
         scrollContainerRef={scrollContainerRef}
+        theme={isDarkMode ? 'dark' : 'light'}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
       />
 
       {/* =======================================================================

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Project } from '../types';
-import soulmateCoverImg from '../assets/images/soulmate_hero_cover_page.jpg';
+const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
 import furnicomCoverImg from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
 import { PROJECTS } from '../data/portfolioData';
