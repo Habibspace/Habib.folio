@@ -33,7 +33,7 @@ import {
 // Generated FURNICOM assets
 import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
-import furnicomMobileUi from '../assets/images/furnicom_mobile_ui_1789935621248.jpg';
+import furnicomMobileUi from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
 
 interface FurnicomCaseStudyProps {
   project: Project;

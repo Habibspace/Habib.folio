@@ -1,7 +1,4 @@
 import { Project, Service, Testimonial, Award, Experience } from '../types';
-import regeneratedFoodWebImg from '../assets/images/regenerated_image_1788261947358.png';
-import regeneratedMoodboardImg from '../assets/images/regenerated_image_1788280709229.png';
-import regeneratedHeroImg from '../assets/images/regenerated_image_1788281572849.png';
 import { CASE_STUDY_ASSETS } from './caseStudyStaticAssets';
 const soulmateImg = CASE_STUDY_ASSETS.soulmate.estateBg;
 const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
@@ -73,9 +70,9 @@ export const PROJECTS: Project[] = [
     gallery: [
       soulmateCoverImg,
       soulmateImg,
-      'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1200&auto=format&fit=crop',
+      CASE_STUDY_ASSETS.soulmate.stationerySuite,
+      CASE_STUDY_ASSETS.soulmate.invitationGold,
+      CASE_STUDY_ASSETS.soulmate.archwaysSignage,
     ],
     description: 'The Soulmate logo identity is an elegant, romantic emblem crafted for a luxury wedding house and destination bridal estate. Inspired by intertwined timeless rings, architectural archways, and graceful cursive flourishes, it embodies enduring love, heartfelt celebration, and bespoke wedding experiences.',
     challenge: 'Design an opulent yet modern monogram and brand ecosystem that reflects emotional depth, architectural grandeur, and exquisite wedding storytelling across digital, print, and physical spatial signage.',
@@ -113,7 +110,7 @@ export const PROJECTS: Project[] = [
     ],
     caseStudyMedia: {
       heroImage: CASE_STUDY_ASSETS.velora.heroCover,
-      moodboardImage: regeneratedMoodboardImg,
+      moodboardImage: CASE_STUDY_ASSETS.velora.lookbook,
       garmentTagImage: CASE_STUDY_ASSETS.velora.hangTags,
       packagingImage: CASE_STUDY_ASSETS.velora.packagingSuite,
       shoppingBagImage: CASE_STUDY_ASSETS.velora.packagingSuite,
@@ -121,12 +118,12 @@ export const PROJECTS: Project[] = [
       lookbookImage: CASE_STUDY_ASSETS.velora.lookbook,
       digitalWebImage: CASE_STUDY_ASSETS.velora.collateral,
       digitalTiles: [
-        'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1589363360147-4f2d01e51240?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=600&auto=format&fit=crop',
+        CASE_STUDY_ASSETS.velora.packagingSuite,
+        CASE_STUDY_ASSETS.velora.stationeryCollateral,
+        CASE_STUDY_ASSETS.velora.hangTags,
+        CASE_STUDY_ASSETS.velora.craftsmanship,
+        CASE_STUDY_ASSETS.velora.boutiqueExperience,
+        CASE_STUDY_ASSETS.velora.spatialPresence,
       ],
     },
     description: 'The Velora logo is a minimal and elegant symbol inspired by the form of a deer, representing grace, prestige, and the premium quality of the clothing. The structure subtly forms the letter "V," directly connecting the symbol to the first letter of the brand-name and strengthening recognition as well. The upper elements resemble leaf shapes, symbolizing growth, refinement, and the brand\'s modern and evolving nature. The clean lines and balanced proportions create a timeless and versatile mark, reflecting Velora\'s identity as a sophisticated premium fashion brand.',

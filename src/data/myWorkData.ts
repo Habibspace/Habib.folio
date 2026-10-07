@@ -1,4 +1,5 @@
-const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
+import { CASE_STUDY_ASSETS } from './caseStudyStaticAssets';
+const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
 import furnicomCoverImg from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 
 export interface WorkProjectItem {
@@ -24,7 +25,7 @@ export const WORK_PROJECTS: WorkProjectItem[] = [
     subtitle: 'Logo & Branding',
     category: 'ECOMMERCE',
     secondaryCategory: 'LOGO & BRANDING',
-    image: 'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png',
+    image: CASE_STUDY_ASSETS.velora.heroCover,
     client: 'Velora Fashion Group',
     year: '2026',
     description: 'Haute luxury apparel house with golden-ratio gazelle monogram, tactile foil packaging, and multi-channel digital lookbook e-commerce platform.',

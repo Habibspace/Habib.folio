@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Project } from '../types';
-const soulmateCoverImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
+const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
 import furnicomCoverImg from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
 import { PROJECTS } from '../data/portfolioData';
@@ -69,7 +70,7 @@ export const RelatedProjectsSection: React.FC<RelatedProjectsSectionProps> = ({
       id: 'velora-card',
       title: 'VELORA Premium Couture',
       category: 'Luxury Fashion Monogram',
-      image: customVeloraHero || 'https://res.cloudinary.com/ak702b4s/image/upload/v1788377287/Velora_cover_page.png',
+      image: customVeloraHero || CASE_STUDY_ASSETS.velora.heroCover,
       linkedProjectId: 'velora-couture',
     },
     {

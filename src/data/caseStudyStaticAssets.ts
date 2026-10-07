@@ -7,6 +7,8 @@ import veloraHangTags from '../assets/images/velora_hang_tags.jpg';
 import veloraLookbookEditorial from '../assets/images/regenerated_image_1789748480102.jpg';
 import veloraStationeryCollateral from '../assets/images/velora_stationery_collateral.jpg';
 import veloraCraftsmanship from '../assets/images/velora_craftsmanship.jpg';
+import veloraBoutiqueExperience from '../assets/images/velora_boutique_experience.jpg';
+import veloraSpatialPresence from '../assets/images/velora_spatial_presence.jpg';
 
 import soulmateHeroCover from '../assets/images/soulmate_hero_cover.jpg';
 import soulmateEstateBg from '../assets/images/soulmate_estate_bg.jpg';
@@ -34,7 +36,10 @@ export const CASE_STUDY_ASSETS = {
     hangTags: veloraHangTags,
     lookbook: veloraLookbookEditorial,
     collateral: veloraStationeryCollateral,
+    stationeryCollateral: veloraStationeryCollateral,
     craftsmanship: veloraCraftsmanship,
+    boutiqueExperience: veloraBoutiqueExperience,
+    spatialPresence: veloraSpatialPresence,
   },
   soulmate: {
     heroCover: soulmateHeroCover,

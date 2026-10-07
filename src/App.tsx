@@ -23,6 +23,7 @@ import { ResumePage } from './components/ResumePage';
 import { Project } from './types';
 import { PROJECTS } from './data/portfolioData';
 import { useInertialScroll } from './hooks/useInertialScroll';
+import { CaseStudyImageSyncBridge } from './components/CaseStudyImageSyncBridge';
 
 export default function App() {
   // Global smooth inertial momentum scrolling engine across all pages & cards
@@ -415,6 +416,7 @@ export default function App() {
 
   return (
     <>
+      <CaseStudyImageSyncBridge />
       {isMyWorkOpen ? (
         <MyWorkPage
           onBack={closeMyWork}

@@ -421,7 +421,7 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         altText="Velora Flagship Boutique Experience"
         title="VELORA Experience"
         subtitle="Architectural Atmosphere, Spatial Signage & Brand World"
-        defaultImageUrl="https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.velora.boutiqueExperience}
       />
 
       {/* =======================================================================
@@ -438,7 +438,7 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
         altText="Velora Brand Architecture & Spatial Presence"
         title="VELORA Spatial & Brand World"
         subtitle="Identity System, Environmental Graphics & Premium Brand Touchpoints"
-        defaultImageUrl="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1600&auto=format&fit=crop"
+        defaultImageUrl={CASE_STUDY_ASSETS.velora.spatialPresence}
       />
 
       {/* =======================================================================
