@@ -10,10 +10,10 @@ interface GridSlotProps {
 }
 
 const DEFAULT_SLOT_IMAGES = [
-  CASE_STUDY_ASSETS.soulmate.stationerySuite,
-  CASE_STUDY_ASSETS.soulmate.invitationGold,
-  CASE_STUDY_ASSETS.soulmate.archwaysSignage,
-  CASE_STUDY_ASSETS.soulmate.heroCover,
+  CASE_STUDY_ASSETS.soulmate.grid0,
+  CASE_STUDY_ASSETS.soulmate.grid1,
+  CASE_STUDY_ASSETS.soulmate.grid2,
+  CASE_STUDY_ASSETS.soulmate.grid3,
 ];
 
 const GridSlot: React.FC<GridSlotProps> = ({ index, isDarkMode, defaultGraphic, defaultImageUrl }) => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getImageFromStorage } from '../utils/caseStudyImageStorage';
 import { VeloraLogoMark } from './VeloraBrandKit';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 
 interface TwoGridSlotProps {
   index: number;
@@ -101,8 +102,8 @@ export const VeloraTwoGridSection: React.FC<VeloraTwoGridSectionProps> = ({
   isDarkMode,
   storageKey1,
   storageKey2,
-  defaultImageUrl1 = 'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop',
-  defaultImageUrl2 = 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=1200&auto=format&fit=crop',
+  defaultImageUrl1 = CASE_STUDY_ASSETS.velora.packagingSuite,
+  defaultImageUrl2 = CASE_STUDY_ASSETS.velora.hangTags,
   altText1 = 'Velora Luxury Packaging Presentation Box',
   altText2 = 'Velora Minimalist Hang Tags & Garment Details',
 }) => {

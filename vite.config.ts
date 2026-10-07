@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
@@ -19,9 +20,10 @@ export default defineConfig(() => {
                 try {
                   const parsed = JSON.parse(body || '{}');
                   const images = parsed.images || {};
-                  const fs = require('fs');
-                  const assetsDir = path.resolve(__dirname, 'src/assets/images');
-                  if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
+                  const srcAssetsDir = path.resolve(__dirname, 'src/assets/images');
+                  const rootAssetsDir = path.resolve(__dirname, 'assets/images');
+                  if (!fs.existsSync(srcAssetsDir)) fs.mkdirSync(srcAssetsDir, { recursive: true });
+                  if (!fs.existsSync(rootAssetsDir)) fs.mkdirSync(rootAssetsDir, { recursive: true });
                   
                   const syncedKeys = [];
                   for (const [key, dataUrl] of Object.entries(images)) {
@@ -31,7 +33,8 @@ export default defineConfig(() => {
                         const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
                         const buffer = Buffer.from(match[2], 'base64');
                         const filename = `synced_${key}.${ext}`;
-                        fs.writeFileSync(path.join(assetsDir, filename), buffer);
+                        fs.writeFileSync(path.join(srcAssetsDir, filename), buffer);
+                        fs.writeFileSync(path.join(rootAssetsDir, filename), buffer);
                         syncedKeys.push({ key, filename });
                       }
                     }

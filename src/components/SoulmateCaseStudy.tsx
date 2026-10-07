@@ -161,7 +161,7 @@ export const SoulmateCaseStudy: React.FC<SoulmateCaseStudyProps> = ({
   const activeHeroImage = customHeroImage || CASE_STUDY_ASSETS.soulmate.heroCover;
   const logoImage = defaultSoulmateLogo;
   // Optional direct URL for logo variations section:
-  const defaultVariationsImageUrl = '';
+  const defaultVariationsImageUrl = CASE_STUDY_ASSETS.soulmate.logoVariations;
   const activeVariationsImage = customImage || defaultVariationsImageUrl;
 
   const scrollToOverview = () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import designerCutout from '../assets/images/regenerated_image_1788091914063.png';
+import designerCutout from '../assets/images/designer_cutout_pointing.png';
 
 export const WhyHireMeSection: React.FC = () => {
   const scrollToContact = () => {

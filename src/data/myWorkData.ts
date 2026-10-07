@@ -1,6 +1,6 @@
 import { CASE_STUDY_ASSETS } from './caseStudyStaticAssets';
 const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
-import furnicomCoverImg from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
+import furnicomCoverImg from '../assets/images/furnicom_multi_devices.jpg';
 
 export interface WorkProjectItem {
   id: string;

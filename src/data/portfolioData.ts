@@ -2,9 +2,9 @@ import { Project, Service, Testimonial, Award, Experience } from '../types';
 import { CASE_STUDY_ASSETS } from './caseStudyStaticAssets';
 const soulmateImg = CASE_STUDY_ASSETS.soulmate.estateBg;
 const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
-import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
-import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
-import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
+import furnicomHeroUi from '../assets/images/furnicom_hero_ui.jpg';
+import furnicomMultiDevices from '../assets/images/furnicom_multi_devices.jpg';
+import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens.jpg';
 
 export const HERO_DATA = {
   tagline: "UI/UX & Product Design",
@@ -204,7 +204,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'FinPulse Technologies',
     location: 'Mumbai, India',
     rating: 4.5,
-    avatar: CASE_STUDY_ASSETS.avatars.sarah,
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop',
   },
   {
     id: 't-aarav',
@@ -214,7 +214,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Nexus Mobility India',
     location: 'Bengaluru, India',
     rating: 5,
-    avatar: CASE_STUDY_ASSETS.avatars.michael,
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop',
   },
   {
     id: 't-rohit',
@@ -224,7 +224,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Zenith Health AI',
     location: 'Hyderabad, India',
     rating: 4.5,
-    avatar: CASE_STUDY_ASSETS.avatars.elena,
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
   },
   {
     id: 't-eleonore',
@@ -234,7 +234,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Solaris Maison',
     location: 'Paris, France',
     rating: 5,
-    avatar: CASE_STUDY_ASSETS.avatars.david,
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop',
   },
   {
     id: 't-henry',
@@ -244,7 +244,7 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'Food Express Inc',
     location: 'San Francisco, CA',
     rating: 4.5,
-    avatar: CASE_STUDY_ASSETS.avatars.jessica,
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=200&auto=format&fit=crop',
   },
 ];
 

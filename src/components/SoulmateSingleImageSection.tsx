@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getImageFromStorage } from '../utils/caseStudyImageStorage';
+import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 
 interface SoulmateSingleImageSectionProps {
   id?: string;
@@ -20,7 +21,7 @@ export const SoulmateSingleImageSection: React.FC<SoulmateSingleImageSectionProp
   isDarkMode,
   altText = 'Brand Showcase',
   defaultGraphic,
-  defaultImageUrl = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop',
+  defaultImageUrl = CASE_STUDY_ASSETS.soulmate.estateBg,
 }) => {
   // Synchronous initial fallback from localStorage
   const [image, setImage] = useState<string | null>(() => {

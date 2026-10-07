@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Sun, Moon } from 'lucide-react';
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
-import logoDesignImg from '../assets/images/regenerated_image_1788657650492.png';
-import posterGraphicsImg from '../assets/images/regenerated_image_1788659130727.png';
-import webDesignImg from '../assets/images/regenerated_image_1788659840053.png';
-import uiUxDesignImg from '../assets/images/regenerated_image_1788676271386.png';
-import mobileAppDesignImg from '../assets/images/regenerated_image_1788676387437.png';
+import logoDesignImg from '../assets/images/service_logo_design.png';
+import posterGraphicsImg from '../assets/images/service_poster_graphics.png';
+import webDesignImg from '../assets/images/service_web_design.png';
+import uiUxDesignImg from '../assets/images/service_ui_ux_design.png';
+import mobileAppDesignImg from '../assets/images/service_mobile_app_design.png';
 
 export interface ServiceItem {
   id: string; // e.g. '01'

@@ -1,32 +1,5 @@
 import React, { useEffect } from 'react';
 
-const COMMON_KEYS = [
-  'velora_hero_cover_img',
-  'velora_logo_variations_img',
-  'velora_grid_image_0',
-  'velora_grid_image_1',
-  'velora_brand_application_img_1_lookbook',
-  'velora_brand_application_img_2',
-  'velora_two_grid_image_0',
-  'velora_two_grid_image_1',
-  'velora_brand_application_img_5',
-  'soulmate_hero_cover_img',
-  'soulmate_logo_variations_img',
-  'soulmate_grid_image_0',
-  'soulmate_grid_image_1',
-  'soulmate_grid_image_2',
-  'soulmate_grid_image_3',
-  'soulmate_brand_application_img_1',
-  'soulmate_brand_application_img_2',
-  'soulmate_brand_application_img_3',
-  'soulmate_two_grid_image_0',
-  'soulmate_two_grid_image_1',
-  'anti_cover_showcase_img',
-  'anti_hero_screenshot_img',
-  'furnicom_cover_showcase_img',
-  'furnicom_multi_devices_img',
-];
-
 export const CaseStudyImageSyncBridge: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -35,17 +8,20 @@ export const CaseStudyImageSyncBridge: React.FC = () => {
       try {
         const payload: Record<string, string> = {};
 
-        // 1. Gather from localStorage
-        for (const key of COMMON_KEYS) {
-          try {
-            const val = localStorage.getItem(key);
-            if (val && val.startsWith('data:image/')) {
-              payload[key] = val;
+        // 1. Scan ALL items in localStorage
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key) {
+              const val = localStorage.getItem(key);
+              if (val && typeof val === 'string' && val.startsWith('data:image/')) {
+                payload[key] = val;
+              }
             }
-          } catch {}
-        }
+          }
+        } catch {}
 
-        // 2. Gather from IndexedDB (SoulmateCaseStudyDB)
+        // 2. Scan ALL entries in IndexedDB (SoulmateCaseStudyDB)
         if (window.indexedDB) {
           await new Promise<void>((resolve) => {
             try {
@@ -57,21 +33,21 @@ export const CaseStudyImageSyncBridge: React.FC = () => {
                 }
                 const tx = db.transaction('case_study_images', 'readonly');
                 const store = tx.objectStore('case_study_images');
-                let pending = COMMON_KEYS.length;
-                for (const key of COMMON_KEYS) {
-                  const getReq = store.get(key);
-                  getReq.onsuccess = () => {
-                    if (getReq.result && typeof getReq.result === 'string' && getReq.result.startsWith('data:image/')) {
-                      payload[key] = getReq.result;
+                const cursorReq = store.openCursor();
+                cursorReq.onsuccess = (e) => {
+                  const cursor = (e.target as IDBRequest<IDBCursorWithValue>).result;
+                  if (cursor) {
+                    const key = String(cursor.key);
+                    const val = cursor.value;
+                    if (val && typeof val === 'string' && val.startsWith('data:image/')) {
+                      payload[key] = val;
                     }
-                    pending--;
-                    if (pending <= 0) resolve();
-                  };
-                  getReq.onerror = () => {
-                    pending--;
-                    if (pending <= 0) resolve();
-                  };
-                }
+                    cursor.continue();
+                  } else {
+                    resolve();
+                  }
+                };
+                cursorReq.onerror = () => resolve();
               };
               req.onerror = () => resolve();
             } catch {
@@ -80,7 +56,7 @@ export const CaseStudyImageSyncBridge: React.FC = () => {
           });
         }
 
-        // 3. If any images found, post to dev server sync endpoint
+        // 3. Post to dev server endpoint to save files to disk
         if (Object.keys(payload).length > 0) {
           fetch('/api/sync-case-study-images', {
             method: 'POST',
@@ -91,7 +67,20 @@ export const CaseStudyImageSyncBridge: React.FC = () => {
       } catch {}
     };
 
+    // Run on mount
     syncImages();
+
+    // Run on tab focus / visibility change
+    const handleFocus = () => syncImages();
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('visibilitychange', handleFocus);
+    window.addEventListener('case-study-image-updated', handleFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('visibilitychange', handleFocus);
+      window.removeEventListener('case-study-image-updated', handleFocus);
+    };
   }, []);
 
   return null;

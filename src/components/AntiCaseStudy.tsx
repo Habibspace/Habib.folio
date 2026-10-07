@@ -30,12 +30,16 @@ import {
   removeImageFromStorage,
 } from '../utils/caseStudyImageStorage';
 
-// Generated Anti assets matching user's exact uploaded design
-import furnicomCoverHero from '../assets/images/furnicom_cover_hero_1790193242791.jpg';
-import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
-import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
-import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
-import elevateSpaceBanner from '../assets/images/elevate_space_banner_1790192480831.jpg';
+// Generated Furnicom assets matching user's exact uploaded design
+import furnicomCoverHero from '../assets/images/furnicom_cover_hero.jpg';
+import furnicomHeroUi from '../assets/images/furnicom_hero_ui.jpg';
+import furnicomMultiDevices from '../assets/images/furnicom_multi_devices.jpg';
+import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens.jpg';
+import elevateSpaceBanner from '../assets/images/furnicom_elevate_space_banner.jpg';
+import armchairImg from '../assets/images/furnicom_product_armchair.jpg';
+import sideboardImg from '../assets/images/furnicom_product_sideboard.jpg';
+import diningImg from '../assets/images/furnicom_product_dining.jpg';
+import sofaImg from '../assets/images/furnicom_product_sofa.jpg';
 const customSofaBanner = elevateSpaceBanner;
 
 export const ANTI_LIVE_SITE_URL = 'https://furnicom-beryl.vercel.app/';
@@ -702,7 +706,7 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   price: '$199.00',
                   badge: 'New',
                   badgeBg: 'bg-[#0D3B36]',
-                  img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=600&auto=format&fit=crop',
+                  img: armchairImg,
                 },
                 {
                   name: 'Wooden Sideboard',
@@ -710,7 +714,7 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   price: '$249.00',
                   badge: null,
                   badgeBg: '',
-                  img: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?q=80&w=600&auto=format&fit=crop',
+                  img: sideboardImg,
                 },
                 {
                   name: 'Dining Table Set',
@@ -719,7 +723,7 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   oldPrice: '$699.00',
                   badge: 'Sale',
                   badgeBg: 'bg-[#E15B5B]',
-                  img: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=600&auto=format&fit=crop',
+                  img: diningImg,
                 },
                 {
                   name: 'Minimalist Sofa',
@@ -727,7 +731,7 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   price: '$499.00',
                   badge: 'New',
                   badgeBg: 'bg-[#0D3B36]',
-                  img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=600&auto=format&fit=crop',
+                  img: sofaImg,
                 },
               ].map((card, idx) => (
                 <div

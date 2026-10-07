@@ -1,37 +1,46 @@
 // Permanent, production-ready static assets for all case study pages
 // These images are bundled directly by Vite and committed to GitHub for 100% reliable deployment on Vercel.
 
+// Velora Case Study Assets
 import veloraCoverHero from '../assets/images/velora_cover_hero.png';
-import veloraPackagingSuite from '../assets/images/velora_packaging_suite.jpg';
-import veloraHangTags from '../assets/images/velora_hang_tags.jpg';
-import veloraLookbookEditorial from '../assets/images/regenerated_image_1789748480102.jpg';
-import veloraStationeryCollateral from '../assets/images/velora_stationery_collateral.jpg';
+import veloraPackagingSuite from '../assets/images/velora_grid_0.jpg';
+import veloraHangTags from '../assets/images/velora_grid_1.jpg';
+import veloraLookbookEditorial from '../assets/images/velora_lookbook_editorial.jpg';
+import veloraStationeryCollateral from '../assets/images/velora_collateral.jpg';
 import veloraCraftsmanship from '../assets/images/velora_craftsmanship.jpg';
 import veloraBoutiqueExperience from '../assets/images/velora_boutique_experience.jpg';
 import veloraSpatialPresence from '../assets/images/velora_spatial_presence.jpg';
+import veloraLogoVariations from '../assets/images/velora_logo_variations.jpg';
 
+// Soulmate Case Study Assets
 import soulmateHeroCover from '../assets/images/soulmate_hero_cover.jpg';
-import soulmateEstateBg from '../assets/images/soulmate_estate_bg.jpg';
-import soulmateStationerySuite from '../assets/images/soulmate_stationery_suite.jpg';
-import soulmateInvitationGold from '../assets/images/soulmate_invitation_gold.jpg';
-import soulmateArchwaysSignage from '../assets/images/soulmate_archways_signage.jpg';
+import soulmateLogoVariations from '../assets/images/soulmate_logo_variations.jpg';
+import soulmateGrid0 from '../assets/images/soulmate_grid_0.jpg';
+import soulmateGrid1 from '../assets/images/soulmate_grid_1.jpg';
+import soulmateGrid2 from '../assets/images/soulmate_grid_2.jpg';
+import soulmateGrid3 from '../assets/images/soulmate_grid_3.jpg';
+import soulmateShowcase1 from '../assets/images/soulmate_showcase_1.jpg';
+import soulmateShowcase2 from '../assets/images/soulmate_showcase_2.jpg';
+import soulmateTwoGrid0 from '../assets/images/soulmate_two_grid_0.jpg';
+import soulmateTwoGrid1 from '../assets/images/soulmate_two_grid_1.jpg';
+import soulmateShowcase3 from '../assets/images/soulmate_showcase_3.jpg';
 import soulmateLogoSvg from '../assets/images/soulmate_logo.svg';
 
-import furnicomCoverHero from '../assets/images/furnicom_cover_hero_1790193242791.jpg';
-import furnicomHeroUi from '../assets/images/furnicom_hero_ui_1789935571737.jpg';
-import furnicomMultiDevices from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
-import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens_1790190229356.jpg';
-import elevateSpaceBanner from '../assets/images/elevate_space_banner_1790192480831.jpg';
-
-import avatarSarah from '../assets/images/avatar_sarah.jpg';
-import avatarMichael from '../assets/images/avatar_michael.jpg';
-import avatarElena from '../assets/images/avatar_elena.jpg';
-import avatarDavid from '../assets/images/avatar_david.jpg';
-import avatarJessica from '../assets/images/avatar_jessica.jpg';
+// Furnicom Case Study Assets
+import furnicomCoverHero from '../assets/images/furnicom_cover_hero.jpg';
+import furnicomHeroUi from '../assets/images/furnicom_hero_ui.jpg';
+import furnicomMultiDevices from '../assets/images/furnicom_multi_devices.jpg';
+import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens.jpg';
+import furnicomElevateSpaceBanner from '../assets/images/furnicom_elevate_space_banner.jpg';
+import furnicomProductArmchair from '../assets/images/furnicom_product_armchair.jpg';
+import furnicomProductSideboard from '../assets/images/furnicom_product_sideboard.jpg';
+import furnicomProductDining from '../assets/images/furnicom_product_dining.jpg';
+import furnicomProductSofa from '../assets/images/furnicom_product_sofa.jpg';
 
 export const CASE_STUDY_ASSETS = {
   velora: {
     heroCover: veloraCoverHero,
+    logoVariations: veloraLogoVariations,
     packagingSuite: veloraPackagingSuite,
     hangTags: veloraHangTags,
     lookbook: veloraLookbookEditorial,
@@ -43,10 +52,20 @@ export const CASE_STUDY_ASSETS = {
   },
   soulmate: {
     heroCover: soulmateHeroCover,
-    estateBg: soulmateEstateBg,
-    stationerySuite: soulmateStationerySuite,
-    invitationGold: soulmateInvitationGold,
-    archwaysSignage: soulmateArchwaysSignage,
+    logoVariations: soulmateLogoVariations,
+    grid0: soulmateGrid0,
+    grid1: soulmateGrid1,
+    grid2: soulmateGrid2,
+    grid3: soulmateGrid3,
+    showcase1: soulmateShowcase1,
+    showcase2: soulmateShowcase2,
+    twoGrid0: soulmateTwoGrid0,
+    twoGrid1: soulmateTwoGrid1,
+    showcase3: soulmateShowcase3,
+    estateBg: soulmateShowcase1,
+    stationerySuite: soulmateGrid0,
+    invitationGold: soulmateShowcase2,
+    archwaysSignage: soulmateShowcase3,
     logo: soulmateLogoSvg,
   },
   furnicom: {
@@ -54,13 +73,12 @@ export const CASE_STUDY_ASSETS = {
     heroUi: furnicomHeroUi,
     multiDevices: furnicomMultiDevices,
     mobileScreens: furnicomMobileScreens,
-    elevateSpaceBanner: elevateSpaceBanner,
-  },
-  avatars: {
-    sarah: avatarSarah,
-    michael: avatarMichael,
-    elena: avatarElena,
-    david: avatarDavid,
-    jessica: avatarJessica,
+    elevateSpaceBanner: furnicomElevateSpaceBanner,
+    products: {
+      armchair: furnicomProductArmchair,
+      sideboard: furnicomProductSideboard,
+      dining: furnicomProductDining,
+      sofa: furnicomProductSofa,
+    },
   },
 };

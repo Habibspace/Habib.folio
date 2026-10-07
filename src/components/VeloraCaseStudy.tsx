@@ -148,7 +148,7 @@ export const VeloraCaseStudy: React.FC<VeloraCaseStudyProps> = ({
   }, []);
 
   const activeHeroImage = customHeroImage || CASE_STUDY_ASSETS.velora.heroCover;
-  const activeVariationsImage = customImage || null;
+  const activeVariationsImage = customImage || CASE_STUDY_ASSETS.velora.logoVariations;
 
   // Dynamic Parallax calculations:
   // - Hero background translates downward at ~0.42x scroll rate inside Section 1,

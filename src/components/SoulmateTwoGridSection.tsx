@@ -10,8 +10,8 @@ interface TwoGridSlotProps {
 }
 
 const DEFAULT_TWO_GRID_IMAGES = [
-  CASE_STUDY_ASSETS.soulmate.stationerySuite,
-  CASE_STUDY_ASSETS.soulmate.archwaysSignage,
+  CASE_STUDY_ASSETS.soulmate.twoGrid0,
+  CASE_STUDY_ASSETS.soulmate.twoGrid1,
 ];
 
 const TwoGridSlot: React.FC<TwoGridSlotProps> = ({ index, isDarkMode, defaultGraphic, defaultImageUrl }) => {

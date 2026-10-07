@@ -1,4 +1,4 @@
-import allLogosCoverImg from '../assets/images/regenerated_image_1788202245970.jpg';
+import allLogosCoverImg from '../assets/images/logo_slide_showcase.jpg';
 import logoSlide01Img from '../assets/images/logo_slide_01_soulmate.svg';
 
 export interface LogoSlideItem {

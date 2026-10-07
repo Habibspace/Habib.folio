@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Project } from '../types';
 import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
-import furnicomCoverImg from '../assets/images/furnicom_multi_devices_1790193962000.jpg';
+import furnicomCoverImg from '../assets/images/furnicom_multi_devices.jpg';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
 import { PROJECTS } from '../data/portfolioData';
 
