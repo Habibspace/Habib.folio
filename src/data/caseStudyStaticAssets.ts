@@ -2,7 +2,7 @@
 // These images are bundled directly by Vite and committed to GitHub for 100% reliable deployment on Vercel.
 
 // Velora Case Study Assets
-import veloraCoverHero from '../assets/images/velora_cover_hero.png';
+import veloraCoverHero from '../assets/images/velora_hero_cover.jpg';
 import veloraPackagingSuite from '../assets/images/velora_grid_0.jpg';
 import veloraHangTags from '../assets/images/velora_grid_1.jpg';
 import veloraLookbookEditorial from '../assets/images/velora_lookbook_editorial.jpg';
