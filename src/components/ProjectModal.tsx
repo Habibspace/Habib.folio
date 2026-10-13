@@ -3,6 +3,7 @@ import { Project } from '../types';
 import { VeloraCaseStudy } from './VeloraCaseStudy';
 import { SoulmateCaseStudy } from './SoulmateCaseStudy';
 import { AntiCaseStudy } from './AntiCaseStudy';
+import { HabibFolioCaseStudy } from './HabibFolioCaseStudy';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -40,6 +41,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const currentIndex = allProjects.findIndex((p) => p.id === project.id);
   const prevProject = allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length] || project;
   const nextProject = allProjects[(currentIndex + 1) % allProjects.length] || project;
+
+  const isHabibFolio =
+    project.id === 'habib-folio' ||
+    project.title.toLowerCase().includes('habib.folio') ||
+    project.title.toLowerCase().includes('habib portfolio');
+
+  if (isHabibFolio) {
+    return (
+      <HabibFolioCaseStudy
+        project={project}
+        onClose={onClose}
+        onSelectProject={onSelectProject}
+        prevProject={prevProject}
+        nextProject={nextProject}
+        isDarkMode={isDarkMode}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   const isSoulmate = project.id === 'soulmate' || project.title.toLowerCase().includes('soulmate');
   const isFurnicom =

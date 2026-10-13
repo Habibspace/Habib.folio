@@ -158,14 +158,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 />
               </div>
 
-              {/* 4. Hand-drawn Curved Arrow pointing to the Portfolio button */}
-              <div className="absolute bottom-16 sm:bottom-20 md:bottom-24 -left-6 sm:-left-10 z-20 hidden sm:block text-neutral-900 pointer-events-none">
-                <svg width="68" height="52" viewBox="0 0 80 60" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M8 48 C 15 18, 38 22, 66 36" />
-                  <path d="M55 30 L 68 37 L 59 46" />
-                </svg>
-              </div>
-
               {/* 5. Floating Action Pill Bar: Portfolio ↗ | Hire Me (Pushed upward) */}
               <div 
                 id="hero-floating-pill-bar"

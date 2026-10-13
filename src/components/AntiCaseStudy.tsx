@@ -349,18 +349,6 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   <div>
                     <strong className={isDarkMode ? 'text-white' : 'text-[#1A1A1A]'}>Deliverables:</strong> 15+ Custom Web Sections, Interactive Customizer, Live Production Site
                   </div>
-                  <div>
-                    <strong className={isDarkMode ? 'text-white' : 'text-[#1A1A1A]'}>Live Site:</strong>{' '}
-                    <a
-                      href={ANTI_LIVE_SITE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0D3B36] dark:text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity inline-flex items-center gap-1"
-                    >
-                      <span>furnicom-beryl.vercel.app</span>
-                      <ExternalLink className="w-3.5 h-3.5 inline" />
-                    </a>
-                  </div>
                 </div>
 
                 {/* Quick Action Button for Live Site */}
@@ -373,12 +361,6 @@ export const AntiCaseStudy: React.FC<AntiCaseStudyProps> = ({
                   >
                     <span>Explore Live Site</span>
                     <ExternalLink className="w-4 h-4 text-white/90" />
-                  </a>
-                  <a
-                    href="#anti-section-05"
-                    className="px-5 py-3 rounded-full border border-neutral-300 dark:border-white/20 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors"
-                  >
-                    Read Design Breakdown ↓
                   </a>
                 </div>
               </div>

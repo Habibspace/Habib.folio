@@ -3,6 +3,8 @@ import { Project } from '../types';
 import { CASE_STUDY_ASSETS } from '../data/caseStudyStaticAssets';
 const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
 import furnicomCoverImg from '../assets/images/furnicom_multi_devices.jpg';
+import habibFolioHeroShowcase from '../assets/images/habib_folio_hero_showcase.jpg';
+import folioCardCoverImg from '../assets/images/folio_card_cover_p.png';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
 import { PROJECTS } from '../data/portfolioData';
 
@@ -64,8 +66,15 @@ export const RelatedProjectsSection: React.FC<RelatedProjectsSectionProps> = ({
     return () => window.removeEventListener('case-study-image-updated', handleUpdate);
   }, []);
 
-  // Three dedicated projects only: Velora, Soulmate, and Furnicom
+  // Four dedicated projects: Habib.folio, Velora, Soulmate, and Furnicom
   const allRelatedItems: RelatedItem[] = [
+    {
+      id: 'habib-folio-card',
+      title: 'Habib.folio Interactive Portfolio',
+      category: 'Website Design & Development',
+      image: folioCardCoverImg || 'https://res.cloudinary.com/ak702b4s/image/upload/v1791473781/folio_card_cover_p.png',
+      linkedProjectId: 'habib-folio',
+    },
     {
       id: 'velora-card',
       title: 'VELORA Premium Couture',
@@ -84,7 +93,7 @@ export const RelatedProjectsSection: React.FC<RelatedProjectsSectionProps> = ({
       id: 'furnicom-card',
       title: 'Furnicom Modern Furniture',
       category: 'E-Commerce & Design System',
-      image: (customAntiCover && customAntiCover.startsWith('data:')) ? customAntiCover : furnicomCoverImg,
+      image: 'https://res.cloudinary.com/ak702b4s/image/upload/v1791726349/furnicom.cover.p2.png',
       linkedProjectId: 'furnicom',
     },
   ];
@@ -92,6 +101,9 @@ export const RelatedProjectsSection: React.FC<RelatedProjectsSectionProps> = ({
   // Filter out the active project so the other dedicated works are highlighted
   const displayItems = currentProjectId
     ? allRelatedItems.filter((item) => {
+        if (currentProjectId === 'habib-folio' || currentProjectId.includes('habib')) {
+          return item.linkedProjectId !== 'habib-folio';
+        }
         if (currentProjectId === 'velora-couture' || currentProjectId === 'velora') {
           return item.linkedProjectId !== 'velora-couture';
         }
@@ -106,6 +118,15 @@ export const RelatedProjectsSection: React.FC<RelatedProjectsSectionProps> = ({
     : allRelatedItems;
 
   const handleCardClick = (item: RelatedItem) => {
+    if (item.linkedProjectId === 'habib-folio') {
+      if (typeof window !== 'undefined') {
+        window.location.hash = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const heroEl = document.getElementById('hero');
+        if (heroEl) heroEl.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
+    }
     if (!onSelectProject) return;
     const projectList = allProjects.length > 0 ? allProjects : PROJECTS;
     const targetProject = projectList.find(

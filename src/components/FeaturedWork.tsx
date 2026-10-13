@@ -160,15 +160,27 @@ export const FeaturedWork: React.FC<FeaturedWorkProps> = ({ onSelectProject, onO
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.35, ease: 'easeOut' }}
-                  onClick={() => onSelectProject(project)}
+                  onClick={() => {
+                    if (project.id === 'habib-folio') {
+                      if (typeof window !== 'undefined') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        const heroEl = document.getElementById('hero');
+                        if (heroEl) heroEl.scrollIntoView({ behavior: 'smooth' });
+                      }
+                      return;
+                    }
+                    onSelectProject(project);
+                  }}
                   className="group relative cursor-pointer bg-white rounded-[16px] sm:rounded-[20px] overflow-hidden p-1.5 sm:p-2 shadow-[0_15px_45px_rgba(0,0,0,0.4)] border border-white/60 transition-all duration-500 hover:shadow-[0_25px_60px_rgba(255,69,0,0.2)] hover:-translate-y-1.5"
                 >
                   {/* Card Screen Showcase Frame */}
                   <div className="relative w-full aspect-[4/3] sm:aspect-[14/10] rounded-[12px] sm:rounded-[15px] overflow-hidden bg-[#f4f5f8] flex items-center justify-center">
                     <img
                       src={
-                        (project.id === 'furnicom' || project.id === 'anti') && customAntiCover && customAntiCover.startsWith('data:')
-                          ? customAntiCover
+                        project.id === 'habib-folio'
+                          ? (project.image || 'https://res.cloudinary.com/ak702b4s/image/upload/v1791473781/folio_card_cover_p.png')
+                          : (project.id === 'furnicom' || project.id === 'anti')
+                          ? 'https://res.cloudinary.com/ak702b4s/image/upload/v1791726349/furnicom.cover.p2.png'
                           : project.id === 'soulmate' && customSoulmateHero
                           ? customSoulmateHero
                           : (project.id === 'velora-couture' || project.id === 'velora') && customVeloraHero

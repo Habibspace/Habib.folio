@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, ArrowUpRight, ArrowDown, ChevronDown, Sun, Moon, SlidersHorizontal, Check } from 'lucide-react';
-import { WORK_PROJECTS, CATEGORY_PILLS, MORE_CATEGORIES, WorkProjectItem } from '../data/myWorkData';
+import { ArrowLeft, ArrowUpRight, ArrowDown, ChevronDown, Sun, Moon, SlidersHorizontal } from 'lucide-react';
+import { WORK_PROJECTS, CATEGORY_PILLS, MORE_CATEGORIES, WorkProjectItem, LOGO_SHOWCASE_ITEMS, LogoShowcaseItem, ALL_LOGOS_SHOWCASE_BANNER } from '../data/myWorkData';
 import { Project } from '../types';
 import { PROJECTS } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
+import { LogoPreviewModal } from './LogoPreviewModal';
 import { UniversalHeader } from './UniversalHeader';
 import { Footer } from './Footer';
 import { getImageFromStorage, getSynchronousImageFromStorage } from '../utils/caseStudyImageStorage';
@@ -49,6 +50,18 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
     if (stored && stored.startsWith('data:')) return stored;
     return null;
   });
+  const [selectedLogoItem, setSelectedLogoItem] = useState<LogoShowcaseItem | null>(null);
+  const [customLogoImages, setCustomLogoImages] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    LOGO_SHOWCASE_ITEMS.forEach((item) => {
+      const stored = getSynchronousImageFromStorage(`logo_showcase_custom_${item.id}`) ||
+                     (item.legacyStorageId ? getSynchronousImageFromStorage(`logo_showcase_custom_${item.legacyStorageId}`) : null);
+      if (stored) initial[item.id] = stored;
+    });
+    const storedBanner = getSynchronousImageFromStorage(`logo_showcase_custom_${ALL_LOGOS_SHOWCASE_BANNER.id}`);
+    if (storedBanner) initial[ALL_LOGOS_SHOWCASE_BANNER.id] = storedBanner;
+    return initial;
+  });
 
   useEffect(() => {
     getImageFromStorage('soulmate_hero_cover_img').then((stored) => {
@@ -59,6 +72,22 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
     });
     getImageFromStorage('anti_cover_showcase_img').then((stored) => {
       if (stored) setCustomAntiCover(stored);
+    });
+    LOGO_SHOWCASE_ITEMS.forEach((item) => {
+      getImageFromStorage(`logo_showcase_custom_${item.id}`).then((stored) => {
+        if (stored) {
+          setCustomLogoImages((prev) => ({ ...prev, [item.id]: stored }));
+        } else if (item.legacyStorageId) {
+          getImageFromStorage(`logo_showcase_custom_${item.legacyStorageId}`).then((legacy) => {
+            if (legacy) setCustomLogoImages((prev) => ({ ...prev, [item.id]: legacy }));
+          });
+        }
+      });
+    });
+    getImageFromStorage(`logo_showcase_custom_${ALL_LOGOS_SHOWCASE_BANNER.id}`).then((stored) => {
+      if (stored) {
+        setCustomLogoImages((prev) => ({ ...prev, [ALL_LOGOS_SHOWCASE_BANNER.id]: stored }));
+      }
     });
 
     const handleUpdate = (e: Event) => {
@@ -72,10 +101,26 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
       if (customEvent.detail?.key === 'anti_cover_showcase_img') {
         setCustomAntiCover(customEvent.detail.dataUrl || null);
       }
+      if (customEvent.detail?.key && customEvent.detail.key.startsWith('logo_showcase_custom_')) {
+        const logoId = customEvent.detail.key.replace('logo_showcase_custom_', '');
+        const match = LOGO_SHOWCASE_ITEMS.find((it) => it.id === logoId || it.legacyStorageId === logoId);
+        const resolvedId = match ? match.id : logoId;
+        if (customEvent.detail.dataUrl) {
+          setCustomLogoImages((prev) => ({ ...prev, [resolvedId]: customEvent.detail.dataUrl! }));
+        } else {
+          setCustomLogoImages((prev) => {
+            const copy = { ...prev };
+            delete copy[resolvedId];
+            return copy;
+          });
+        }
+      }
     };
     window.addEventListener('case-study-image-updated', handleUpdate);
     return () => window.removeEventListener('case-study-image-updated', handleUpdate);
   }, []);
+
+
 
   // Scroll to top on mount or scroll to the selected project
   useEffect(() => {
@@ -114,6 +159,20 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
 
   // Convert WorkProjectItem to Project format for the modal
   const handleOpenCaseStudy = (item: WorkProjectItem) => {
+    // If user clicks our portfolio website project, redirect directly to the home page
+    if (item.id === 'habib-folio') {
+      onBack();
+      if (typeof window !== 'undefined') {
+        window.location.hash = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const heroEl = document.getElementById('hero');
+        if (heroEl) {
+          heroEl.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      return;
+    }
+
     // Check if there's a corresponding project in PROJECTS
     const existing = PROJECTS.find((p) => p.id === item.id);
     if (existing) {
@@ -433,10 +492,30 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
         </section>
 
         {/* ========================================================================= */}
-        {/* SECTION 2: TWO-COLUMN WORK SHOWCASE GRID (MATCHING IMAGE 2)               */}
+        {/* SECTION 2: CASE STUDIES SHOWCASE GRID                                     */}
         {/* ========================================================================= */}
-        <section id="work-showcase-grid" className="pt-6 sm:pt-8 lg:pt-10">
+        <section id="work-showcase-grid" className="pt-8 sm:pt-10 lg:pt-12 space-y-6 sm:space-y-8">
           
+          {/* Case Studies Section Heading (Centered, clean typography, refined distance from boxes) */}
+          <div className="flex flex-col items-center justify-center text-center gap-2.5 pb-2 sm:pb-3">
+            <h2
+              className={`font-sans text-2xl sm:text-3xl md:text-4xl font-normal tracking-[-0.03em] leading-tight select-none ${
+                isDarkMode ? 'text-white' : 'text-[#050505]'
+              }`}
+            >
+              Case Studies
+            </h2>
+            <span
+              className={`text-xs sm:text-sm font-sans tracking-wide px-3.5 py-1 rounded-full border ${
+                isDarkMode
+                  ? 'border-neutral-800 text-neutral-400 bg-neutral-900/60'
+                  : 'border-neutral-200 text-neutral-600 bg-neutral-50'
+              }`}
+            >
+              {filteredProjects.length} {filteredProjects.length === 1 ? 'Project' : 'Projects'}
+            </span>
+          </div>
+
           {/* 2-Column Responsive Card Grid (matching image 2) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 sm:gap-x-10 sm:gap-y-16 lg:gap-x-12 lg:gap-y-20">
             {filteredProjects.map((project, idx) => (
@@ -450,16 +529,18 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
                 className="group flex flex-col space-y-4 sm:space-y-5 cursor-pointer"
                 onClick={() => handleOpenCaseStudy(project)}
               >
-                {/* 1. Project Image Container (Clean image with smooth hover zoom) */}
-                <div className={`relative w-full aspect-[16/10] overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-500 ${
+                {/* 1. Project Image Container (Clean image with smooth hover zoom, no shadow on hover) */}
+                <div className={`relative w-full aspect-[16/10] overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-500 shadow-none ${
                   isDarkMode 
-                    ? 'bg-neutral-900 border-neutral-800 group-hover:border-neutral-700 shadow-xl' 
-                    : 'bg-neutral-100 border-neutral-200/90 group-hover:border-neutral-300 shadow-sm group-hover:shadow-xl'
+                    ? 'bg-neutral-900 border-neutral-800 group-hover:border-neutral-700' 
+                    : 'bg-neutral-100 border-neutral-200/90 group-hover:border-neutral-300'
                 }`}>
                   <img
                     src={
-                      (project.id === 'furnicom' || project.id === 'anti') && customAntiCover && customAntiCover.startsWith('data:')
-                        ? customAntiCover
+                      project.id === 'habib-folio'
+                        ? (project.image || 'https://res.cloudinary.com/ak702b4s/image/upload/v1791473781/folio_card_cover_p.png')
+                        : (project.id === 'furnicom' || project.id === 'anti')
+                        ? 'https://res.cloudinary.com/ak702b4s/image/upload/v1791726349/furnicom.cover.p2.png'
                         : project.id === 'soulmate' && customSoulmateHero
                         ? customSoulmateHero
                         : (project.id === 'velora-couture' || project.id === 'velora') && customVeloraHero
@@ -526,6 +607,126 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
           )}
 
         </section>
+
+        {/* ========================================================================= */}
+        {/* SEPARATOR LINE (MATCHING TOP HEADER DIVIDER)                              */}
+        {/* ========================================================================= */}
+        {(activeCategory === 'ALL' || activeCategory === 'LOGO & BRANDING') && (
+          <div className="border-t border-neutral-200 dark:border-neutral-800 mt-14 sm:mt-18 lg:mt-20 mb-6 sm:mb-8" />
+        )}
+
+        {/* ========================================================================= */}
+        {/* SECTION 3: LOGOS SHOWCASE (MATCHING CASE STUDY 2-COLUMN STRUCTURE)        */}
+        {/* ========================================================================= */}
+        {(activeCategory === 'ALL' || activeCategory === 'LOGO & BRANDING') && (
+          <section id="work-logos-section" className="space-y-6 sm:space-y-8">
+            
+            {/* Logos Section Heading (Centered, clean typography, refined distance from boxes) */}
+            <div className="flex flex-col items-center justify-center text-center gap-2.5 pb-2 sm:pb-3">
+              <h2
+                className={`font-sans text-2xl sm:text-3xl md:text-4xl font-normal tracking-[-0.03em] leading-tight select-none ${
+                  isDarkMode ? 'text-white' : 'text-[#050505]'
+                }`}
+              >
+                All Logos
+              </h2>
+              <span
+                className={`text-xs sm:text-sm font-sans tracking-wide px-3.5 py-1 rounded-full border ${
+                  isDarkMode
+                    ? 'border-neutral-800 text-neutral-400 bg-neutral-900/60'
+                    : 'border-neutral-200 text-neutral-600 bg-neutral-50'
+                }`}
+              >
+                {LOGO_SHOWCASE_ITEMS.length} Selected Marks
+              </span>
+            </div>
+
+            {/* FULL-WIDTH SECTION: ONE IMAGE IN ONE LINE (ALL LOGOS AT A GLANCE) */}
+            <motion.article
+              id="work-all-logos-glance-section"
+              layout
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="group cursor-pointer w-full"
+              onClick={() => setSelectedLogoItem(ALL_LOGOS_SHOWCASE_BANNER)}
+            >
+              {/* Full-Width Flexible Image Container */}
+              <div
+                className={`relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-500 shadow-none ${
+                  isDarkMode
+                    ? 'bg-neutral-900 border-neutral-800 group-hover:border-neutral-700'
+                    : 'bg-neutral-100 border-neutral-200/90 group-hover:border-neutral-300'
+                }`}
+              >
+                <img
+                  src={customLogoImages[ALL_LOGOS_SHOWCASE_BANNER.id] || ALL_LOGOS_SHOWCASE_BANNER.image}
+                  alt={ALL_LOGOS_SHOWCASE_BANNER.title}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="w-full h-auto block object-contain transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+                />
+              </div>
+            </motion.article>
+
+            {/* 10 Logo Boxes in Same Structure (2 in one line on desktop / tablet) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 sm:gap-x-10 sm:gap-y-16 lg:gap-x-12 lg:gap-y-20">
+              {LOGO_SHOWCASE_ITEMS.map((logo, idx) => {
+                const currentImg = customLogoImages[logo.id] || logo.image;
+                return (
+                  <motion.article
+                    key={logo.id}
+                    id={`work-logo-card-${logo.id}`}
+                    layout
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.3) }}
+                    className="group flex flex-col space-y-4 sm:space-y-5 cursor-pointer"
+                    onClick={() => setSelectedLogoItem(logo)}
+                  >
+                    {/* 1. Logo Image Container (16:10 aspect ratio, smooth hover scale, NO shadow on hover) */}
+                    <div
+                      className={`relative w-full aspect-[16/10] overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-500 shadow-none ${
+                        isDarkMode
+                          ? 'bg-neutral-900 border-neutral-800 group-hover:border-neutral-700'
+                          : 'bg-neutral-100 border-neutral-200/90 group-hover:border-neutral-300'
+                      }`}
+                    >
+                      <img
+                        src={currentImg}
+                        alt={logo.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                    </div>
+
+                    {/* 2. Metadata Below Image (Title & Subtitle only) */}
+                    <div className="px-1 space-y-1">
+                      <h3
+                        className={`font-sans font-normal text-xl sm:text-2xl lg:text-[26px] tracking-tight truncate transition-colors ${
+                          isDarkMode
+                            ? 'text-white group-hover:text-orange-400'
+                            : 'text-[#111827] group-hover:text-[#ff4500]'
+                        }`}
+                      >
+                        {logo.title}
+                      </h3>
+
+                      <p
+                        className={`text-sm sm:text-base font-normal truncate ${
+                          isDarkMode ? 'text-neutral-400' : 'text-neutral-500'
+                        }`}
+                      >
+                        {logo.subtitle}
+                      </p>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Bottom Callout Section */}
         <section className={`mt-24 sm:mt-32 p-8 sm:p-14 rounded-3xl text-center space-y-6 border transition-colors ${
@@ -624,6 +825,18 @@ export const MyWorkPage: React.FC<MyWorkPageProps> = ({
           onToggleTheme={onToggleTheme || (() => {
             window.dispatchEvent(new CustomEvent('portfolio-theme-toggle'));
           })}
+        />
+      )}
+
+      {/* Single Logo Preview Lightbox */}
+      {selectedLogoItem && (
+        <LogoPreviewModal
+          logo={selectedLogoItem}
+          allLogos={[ALL_LOGOS_SHOWCASE_BANNER, ...LOGO_SHOWCASE_ITEMS]}
+          onClose={() => setSelectedLogoItem(null)}
+          onSelectLogo={(item) => setSelectedLogoItem(item)}
+          isDarkMode={isDarkMode}
+          currentImage={customLogoImages[selectedLogoItem.id] || selectedLogoItem.image}
         />
       )}
     </div>

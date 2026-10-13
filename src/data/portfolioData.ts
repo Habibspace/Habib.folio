@@ -5,6 +5,9 @@ const soulmateCoverImg = CASE_STUDY_ASSETS.soulmate.heroCover;
 import furnicomHeroUi from '../assets/images/furnicom_hero_ui.jpg';
 import furnicomMultiDevices from '../assets/images/furnicom_multi_devices.jpg';
 import furnicomMobileScreens from '../assets/images/furnicom_mobile_screens.jpg';
+import habibFolioHeroShowcase from '../assets/images/habib_folio_hero_showcase.jpg';
+import habibFolioDarkMode from '../assets/images/habib_folio_dark_mode.jpg';
+import folioCardCoverImg from '../assets/images/folio_card_cover_p.png';
 
 export const HERO_DATA = {
   tagline: "UI/UX & Product Design",
@@ -26,7 +29,7 @@ export const PROJECTS: Project[] = [
     client: 'Furnicom Furniture Co.',
     year: '2026',
     liveUrl: 'https://furnicom-beryl.vercel.app/',
-    image: furnicomMultiDevices,
+    image: 'https://res.cloudinary.com/ak702b4s/image/upload/v1791726349/furnicom.cover.p2.png',
     gallery: [
       furnicomMultiDevices,
       furnicomHeroUi,
@@ -92,6 +95,47 @@ export const PROJECTS: Project[] = [
       { name: 'Subtle Slate', hex: '#9CA3AF' },
     ],
     typography: ['Soulmate Display Serif', 'Poppins', 'Playfair Display'],
+    featured: true,
+  },
+  {
+    id: 'habib-folio',
+    title: 'Habib.folio',
+    subtitle: 'Portfolio Website Design',
+    category: 'UI/UX Design',
+    client: 'Self-Commissioned / Habib Studio',
+    year: '2026',
+    liveUrl: '#',
+    image: folioCardCoverImg || 'https://res.cloudinary.com/ak702b4s/image/upload/v1791473781/folio_card_cover_p.png',
+    gallery: [
+      folioCardCoverImg || 'https://res.cloudinary.com/ak702b4s/image/upload/v1791473781/folio_card_cover_p.png',
+      habibFolioHeroShowcase,
+      habibFolioDarkMode,
+    ],
+    caseStudyMedia: {
+      heroImage: habibFolioHeroShowcase,
+      digitalWebImage: habibFolioHeroShowcase,
+      moodboardImage: habibFolioDarkMode,
+    },
+    description: 'Our personal interactive portfolio website designed and built from scratch. Features high-contrast typography, inertial momentum scrolling, dual light/dark upward sweep view transitions, deep case study artboards, and full mobile-to-desktop responsive architecture.',
+    challenge: 'Standard portfolio websites often feel static and disconnected from real engineering rigor. Habib wanted a living showcase that immediately proves mastery over modern UI design, micro-interactions, responsive architecture, and performant frontend code.',
+    solution: 'Designed and engineered a custom reactive web application featuring smooth physics inertial momentum scrolling, native View Transitions API theme sweep, dedicated vector artboards, and modular case study systems.',
+    deliverables: [
+      'Full Responsive Web App Architecture (React 19 + TypeScript + Vite)',
+      'High-Performance Smooth Inertial Momentum Physics Scrolling Engine',
+      'Native Dual-Theme Upward Sweep View Transitions',
+      'Interactive Case Study Modal Architecture & Artboards',
+      'Curated High-Contrast Typography & 60-30-10 Color Tokens',
+      'SEO Metadata, Social Cards & PWA Compliance',
+    ],
+    colorPalette: [
+      { name: 'Tangerine Sunset', hex: '#FF4500' },
+      { name: 'Obsidian Noir', hex: '#050505' },
+      { name: 'Studio Pure White', hex: '#FFFFFF' },
+      { name: 'Graphite Slate', hex: '#18181B' },
+      { name: 'Platinum Border', hex: '#E4E4E7' },
+    ],
+    typography: ['Poppins (Regular 400 & Tight Display Headings)', 'Caveat (Signatures & Accents)'],
+    award: 'Live Studio Production 2026',
     featured: true,
   },
   {
